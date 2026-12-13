@@ -1,0 +1,2928 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Engineer Youssef Ashry — منصة مذاكرة وتقييمات الفيزياء</title>
+  <style>
+    :root {
+      --bg: #060a13;
+      --surface: #0d1526;
+      --surface-2: #121e36;
+      --gold: #e0b83d;
+      --gold-dim: rgba(224, 184, 61, 0.14);
+      --cyan: #22d3ee;
+      --cyan-dim: rgba(34, 211, 238, 0.12);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.16);
+      --ok: #10b981;
+      --bad: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 12% 8%, rgba(34, 211, 238, 0.08), transparent 38%),
+        radial-gradient(circle at 88% 12%, rgba(224, 184, 61, 0.11), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      line-height: 1.65;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      justify-content: space-between;
+    }
+
+    header {
+      background: rgba(13, 21, 38, 0.96);
+      border-bottom: 1px solid var(--border);
+      padding: 13px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      position: sticky;
+      top: 0;
+      z-index: 60;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .eng-name {
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: var(--gold);
+    }
+
+    .eng-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--cyan);
+      background: var(--cyan-dim);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .name-marquee-ribbon {
+      background: linear-gradient(90deg, rgba(224,184,61,0.12), rgba(34,211,238,0.12), rgba(224,184,61,0.12));
+      border-bottom: 1px solid rgba(224, 184, 61, 0.28);
+      overflow: hidden;
+      white-space: nowrap;
+      padding: 7px 0;
+    }
+
+    .name-marquee-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 34px;
+      animation: marqueeScroll 18s linear infinite;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: #f8e59b;
+    }
+
+    .marquee-tag {
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(50%); }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 980px;
+      margin: 22px auto;
+      padding: 0 16px;
+      flex: 1;
+    }
+
+    .top-utility-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .utility-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .utility-card.timer-card {
+      border-color: rgba(34, 211, 238, 0.3);
+    }
+
+    .utility-card.goals-card {
+      border-color: rgba(224, 184, 61, 0.32);
+    }
+
+    .utility-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .utility-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .svg-icon-box {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+    }
+
+    .svg-icon-box.running-pulse {
+      animation: iconGlow 1.6s ease-in-out infinite;
+    }
+
+    @keyframes iconGlow {
+      0%, 100% { filter: drop-shadow(0 0 2px rgba(34, 211, 238, 0.35)); }
+      50% { filter: drop-shadow(0 0 8px rgba(34, 211, 238, 0.85)); }
+    }
+
+    .utility-title {
+      font-weight: 800;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+
+    .utility-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .utility-sub.is-running {
+      color: var(--ok);
+      font-weight: 700;
+    }
+
+    .timer-display-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .study-clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--cyan);
+      background: #060a13;
+      border: 1px solid var(--border);
+      padding: 5px 14px;
+      border-radius: 10px;
+      letter-spacing: 1px;
+    }
+
+    .controls-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-btn {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .mini-btn.start-gold {
+      background: linear-gradient(135deg, #e0b83d, #b68c1d);
+      color: #060a13;
+      border: none;
+      font-weight: 800;
+    }
+
+    .goal-counter-badge {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #f7df88;
+      background: var(--gold-dim);
+      border: 1px solid rgba(224, 184, 61, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .goal-form {
+      display: flex;
+      gap: 8px;
+    }
+
+    .goal-input {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #060a13;
+      color: var(--text);
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    .goal-input:focus {
+      border-color: var(--gold);
+    }
+
+    .goals-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 132px;
+      overflow-y: auto;
+    }
+
+    .goal-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #060a13;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      font-size: 0.86rem;
+    }
+
+    .goal-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .goal-check {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--ok);
+      cursor: pointer;
+    }
+
+    .goal-text.done {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .goal-del {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
+    .goal-del:hover {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+    }
+
+    .welcome-card {
+      background: var(--surface);
+      border: 1px solid rgba(224, 184, 61, 0.35);
+      border-radius: 22px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.5);
+    }
+
+    .welcome-badge {
+      display: inline-block;
+      background: var(--gold-dim);
+      border: 1px solid rgba(224, 184, 61, 0.45);
+      color: #f7df88;
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .welcome-title {
+      font-size: clamp(1.65rem, 3.4vw, 2.35rem);
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .welcome-eng {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 12px;
+    }
+
+    .welcome-desc {
+      color: var(--muted);
+      max-width: 660px;
+      margin: 0 auto 20px;
+      font-size: 0.96rem;
+    }
+
+    .smart-tags-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .smart-tag {
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--cyan);
+      background: var(--cyan-dim);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+      text-align: right;
+    }
+
+    .pillar-box {
+      background: #060a13;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .pillar-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 4px;
+    }
+
+    .pillar-sub {
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .welcome-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #e0b83d, #b68c1d);
+      color: #060a13;
+      border: none;
+      border-radius: 12px;
+      padding: 12px 22px;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--cyan);
+      border: 1px solid rgba(34, 211, 238, 0.42);
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover {
+      background: var(--cyan-dim);
+    }
+
+    .quiz-workspace {
+      display: none;
+    }
+
+    .controls-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    select {
+      flex: 1;
+      min-width: 230px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #060a13;
+      color: var(--text);
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    .score-pill {
+      background: var(--gold-dim);
+      border: 1px solid rgba(224, 184, 61, 0.4);
+      color: #f7df88;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+
+    .progress-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 7px;
+      background: #060a13;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold), var(--cyan));
+      transition: width 0.25s ease;
+    }
+
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-right: 5px solid var(--gold);
+      border-radius: 18px;
+      padding: 24px 22px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
+    }
+
+    .q-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .q-icon-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .q-index-label {
+      font-weight: 800;
+      color: var(--cyan);
+      font-size: 0.94rem;
+    }
+
+    .q-type-chip {
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--gold-dim);
+      color: #f7df88;
+      border: 1px solid rgba(224, 184, 61, 0.35);
+    }
+
+    .q-meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .q-text {
+      font-size: 1.14rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 18px;
+    }
+
+    .options-grid {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .opt-btn {
+      text-align: right;
+      padding: 13px 15px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #060a13;
+      color: var(--text);
+      font-size: 0.97rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--gold);
+      background: rgba(224, 184, 61, 0.08);
+    }
+
+    .opt-btn.correct {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--ok);
+      color: #a7f3d0;
+      font-weight: 700;
+    }
+
+    .opt-btn.wrong {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: var(--bad);
+      color: #fecaca;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .btn-sol {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 15px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .btn-sol:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .nav-q-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .sol-box {
+      display: none;
+      margin-bottom: 18px;
+      padding: 14px;
+      border-radius: 11px;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #d1fae5;
+      font-size: 0.94rem;
+    }
+
+    .timer-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+
+    .timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .timer-sec {
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-sec.low {
+      color: var(--bad);
+    }
+
+    .timer-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #060a13;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--gold));
+      transition: width 0.25s linear;
+    }
+
+    footer {
+      background: rgba(13, 21, 38, 0.96);
+      border-top: 1px solid var(--border);
+      padding: 14px 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    footer strong {
+      color: var(--gold);
+    }
+    .lock-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 10, 19, 0.96);
+      backdrop-filter: blur(8px);
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .lock-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid rgba(224, 184, 61, 0.45);
+      border-radius: 20px;
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .lock-badge {
+      display: inline-block;
+      background: var(--gold-dim);
+      border: 1px solid rgba(224, 184, 61, 0.45);
+      color: #f7df88;
+      font-size: 0.82rem;
+      font-weight: 800;
+      padding: 4px 14px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .lock-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .lock-sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .lock-controls {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .lock-input {
+      flex: 1;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #060a13;
+      color: var(--text);
+      font-size: 1rem;
+      text-align: center;
+      letter-spacing: 2px;
+      outline: none;
+    }
+
+    .lock-input:focus {
+      border-color: var(--gold);
+    }
+
+    .lock-error {
+      min-height: 22px;
+      margin-top: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="lock-overlay" id="lockOverlay">
+    <div class="lock-box">
+      <div class="lock-badge">Engineer Youssef Ashry</div>
+      <h2 class="lock-title">تسجيل الدخول للمنصة</h2>
+      <p class="lock-sub">أدخل كلمة المرور للوصول إلى التيمر والأهداف وبنك أسئلة الفيزياء</p>
+      <div class="lock-controls">
+        <button class="btn-gold" type="button" onclick="unlockPlatform()">دخول</button>
+        <input
+          type="password"
+          id="passInput"
+          class="lock-input"
+          placeholder="••••"
+          autocomplete="off"
+          onkeydown="if(event.key==='Enter') unlockPlatform();"
+        />
+      </div>
+      <div class="lock-error" id="lockError"></div>
+    </div>
+  </div>
+
+  <div class="app-shell" id="appShell">
+    <header>
+      <div class="brand-group">
+        <span class="eng-name">Engineer Youssef Ashry</span>
+        <span class="eng-pill">الفيزياء — الصف الثاني الثانوي</span>
+      </div>
+    </header>
+
+    <div class="name-marquee-ribbon">
+      <div class="name-marquee-track">
+        <span>Engineer Youssef Ashry</span>
+        <span class="marquee-tag">SI Units • ΣF = 0 • v = Δx/Δt</span>
+        <span>Engineer Youssef Ashry</span>
+        <span class="marquee-tag">Focus &amp; Goals — Engineer Youssef Ashry</span>
+        <span>Engineer Youssef Ashry</span>
+        <span class="marquee-tag">SI Units • ΣF = 0 • v = Δx/Δt</span>
+        <span>Engineer Youssef Ashry</span>
+        <span class="marquee-tag">Focus &amp; Goals — Engineer Youssef Ashry</span>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="top-utility-grid">
+        <div class="utility-card timer-card">
+          <div class="utility-header">
+            <div class="utility-title-wrap">
+              <svg class="svg-icon-box" id="timerSvgIcon" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-label="أيقونة التيمر">
+                <rect x="3" y="3" width="42" height="42" rx="11" fill="#060a13" stroke="#22d3ee" stroke-width="2"/>
+                <line x1="20" y1="9" x2="28" y2="9" stroke="#e0b83d" stroke-width="2.6" stroke-linecap="round"/>
+                <line x1="24" y1="9" x2="24" y2="13" stroke="#e0b83d" stroke-width="2.4" stroke-linecap="round"/>
+                <circle cx="24" cy="26" r="11" fill="none" stroke="#22d3ee" stroke-width="2.4"/>
+                <line x1="24" y1="26" x2="29" y2="21" stroke="#e0b83d" stroke-width="2.5" stroke-linecap="round"/>
+                <circle cx="24" cy="26" r="2" fill="#22d3ee"/>
+              </svg>
+              <div>
+                <div class="utility-title">تيمر المذاكرة</div>
+                <div class="utility-sub" id="studyStatusText">متوقف — شغّله يدويًا لما تبدأ</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="timer-display-row">
+            <span class="study-clock" id="studyClock">00:00:00</span>
+            <div class="controls-row">
+              <button class="mini-btn start-gold" id="toggleStudyBtn" onclick="toggleStudyTimer()">تشغيل التيمر</button>
+              <button class="mini-btn" onclick="resetStudyTimer()">تصفير</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="utility-card goals-card">
+          <div class="utility-header">
+            <div class="utility-title-wrap">
+              <svg class="svg-icon-box" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-label="أيقونة الأهداف">
+                <rect x="3" y="3" width="42" height="42" rx="11" fill="#060a13" stroke="#e0b83d" stroke-width="2"/>
+                <circle cx="24" cy="24" r="11" fill="none" stroke="#e0b83d" stroke-width="2.3"/>
+                <circle cx="24" cy="24" r="6" fill="none" stroke="#22d3ee" stroke-width="2.1"/>
+                <circle cx="24" cy="24" r="2.2" fill="#e0b83d"/>
+              </svg>
+              <div>
+                <div class="utility-title">أهداف المذاكرة اليومية</div>
+                <div class="utility-sub">حدد أهدافك وتابع إنجازها خطوة بخطوة</div>
+              </div>
+            </div>
+            <span class="goal-counter-badge" id="goalCounter">0 / 0</span>
+          </div>
+
+          <div class="goal-form">
+            <input
+              type="text"
+              id="goalInput"
+              class="goal-input"
+              placeholder="مثال: حل أسئلة درس المقذوفات..."
+              onkeydown="if(event.key==='Enter') addGoal();"
+            />
+            <button class="mini-btn start-gold" onclick="addGoal()">إضافة</button>
+          </div>
+
+          <ul class="goals-list" id="goalsList"></ul>
+        </div>
+      </div>
+
+      <section class="welcome-card" id="welcomeScreen">
+        <div class="welcome-badge">Engineer Youssef Ashry</div>
+        <h1 class="welcome-title">بنك أسئلة وتقييمات الفيزياء</h1>
+        <div class="welcome-eng">الصف الثاني الثانوي — Engineer Youssef Ashry</div>
+        <p class="welcome-desc">
+          واجهة مذاكرة وتقييمات منظمة — تحكم في التيمر وأهدافك اليومية، ثم ابدأ حل الأسئلة الموضوعية والمقالية مع شرح الخطوات.
+        </p>
+
+        <div class="smart-tags-row">
+          <span class="smart-tag">SI Units</span>
+          <span class="smart-tag">Vector &amp; Projectile Analysis</span>
+          <span class="smart-tag">Equilibrium &amp; Torque</span>
+          <span class="smart-tag">Waves &amp; Optics</span>
+        </div>
+
+        <div class="pillars-grid">
+          <div class="pillar-box">
+            <div class="pillar-title">تحكم كامل في التيمر</div>
+            <div class="pillar-sub">تشغيل وإيقاف وتصفير يدوي لحساب وقت مذاكرتك بدقة</div>
+          </div>
+          <div class="pillar-box">
+            <div class="pillar-title">قائمة أهداف واضحة</div>
+            <div class="pillar-sub">إضافة وتحديد الأهداف اليومية وحساب نسبة الإنجاز</div>
+          </div>
+          <div class="pillar-box">
+            <div class="pillar-title">أسئلة وخطوات حل</div>
+            <div class="pillar-sub">اختيار من متعدد ومقالي مصنفة حسب الدروس</div>
+          </div>
+        </div>
+
+        <div class="welcome-actions">
+          <button class="btn-gold" onclick="startQuiz()">ابدأ التقييمات الآن</button>
+          <button class="btn-outline" onclick="startStudyAndQuiz()">شغّل التيمر وابدأ المذاكرة</button>
+        </div>
+      </section>
+
+      <section class="quiz-workspace" id="quizWorkspace">
+        <div class="controls-bar">
+          <select id="lessonSelect" onchange="onLessonChange()"></select>
+          <div class="score-pill" id="scoreBox">النتيجة: 0</div>
+        </div>
+
+        <div class="progress-strip">
+          <span id="progressText">التقدم: 0%</span>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <span>Engineer Youssef Ashry</span>
+        </div>
+
+        <div class="q-card" id="qCard">
+          <div class="q-top">
+            <div class="q-icon-box">
+              <svg class="svg-icon-box" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-label="أيقونة الأسئلة">
+                <rect x="3" y="3" width="42" height="42" rx="11" fill="#060a13" stroke="#e0b83d" stroke-width="2"/>
+                <path d="M19.5 18.5 C19.5 15.2 21.8 13 24.5 13 C27.3 13 29.5 15 29.5 17.7 C29.5 20.6 26.8 21.8 25.1 23.4 C24.3 24.2 24 25.1 24 26.5" stroke="#22d3ee" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+                <circle cx="24" cy="32.5" r="2.1" fill="#e0b83d"/>
+              </svg>
+              <span class="q-index-label" id="qIndexLabel">سؤال 1</span>
+              <span class="q-type-chip" id="qTypeChip">اختيار من متعدد</span>
+            </div>
+            <span class="q-meta" id="qMeta"></span>
+          </div>
+
+          <div class="q-text" id="qText"></div>
+          <div class="options-grid" id="optionsGrid"></div>
+
+          <div class="card-actions">
+            <button class="btn-sol" onclick="toggleSol()">عرض خطوات الحل / الإجابة</button>
+            <div class="nav-q-btns">
+              <button class="btn-outline" onclick="prevQuestion()">السابق</button>
+              <button class="btn-gold" onclick="nextQuestion()">التالي</button>
+            </div>
+          </div>
+
+          <div class="sol-box" id="solBox"></div>
+
+          <div class="timer-footer">
+            <div class="timer-row">
+              <span>تيمر السؤال — Engineer Youssef Ashry</span>
+              <span class="timer-sec" id="timerSec">45s</span>
+            </div>
+            <div class="timer-bar-bg">
+              <div class="timer-bar-fill" id="timerBarFill"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <span><strong>Engineer Youssef Ashry</strong></span>
+      <span><strong>Engineer Youssef Ashry</strong></span>
+    </footer>
+  </div>
+
+  <script>
+    const quizData = [
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 3",
+        "type": "essay",
+        "q": "قارن حركة القارب في الماء الساكن بحركته في الماء المتحرك: (أ) فسر سبب اختلاف نقطة وصول القارب على الضفة المقابلة في الحالتين. (ب) ما أثر وجود تيار النهر في اتجاه العرض/الحركة على السرعة المحصلة للقارب؟",
+        "explanation": "(أ) في الماء الساكن يصل القارب للنقطة المقابلة مباشرة لأن حركته في اتجاه واحد فقط، بينما في الماء المتحرك تنضاف سرعة التيار فيُزاح القارب مع التيار فتتغير نقطة وصوله.\n(ب) تزداد قيمة السرعة المحصلة وفق الجمع الاتجاهي (v_محصلة = √(v_قارب² + v_تيار²) عند التعامد) وينحرف اتجاهها نحو اتجاه التيار."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 3",
+        "type": "mcq",
+        "q": "في الحالات الثلاث الموضحة (ص 3)، يتحرك القارب في كل حالة بسرعة ثابتة 4.0 m/s عموديًا على الضفتين، وسرعات التيار هي A=1.0 m/s، B=2.0 m/s، C=3.0 m/s. أي البدائل يمثل الترتيب الصحيح لمقادير سرعة القارب بالنسبة للأرض من الأصغر إلى الأكبر؟",
+        "explanation": "السرعة المحصلة للقارب بالنسبة للأرض تساوي √(v_قارب² + v_تيار²)، وبزيادة سرعة التيار تزداد السرعة المحصلة، لذا الترتيب من الأصغر للأكبر: A ثم B ثم C.",
+        "options": [
+          "C > B > A (أي A الأصغر ثم B ثم C)",
+          "A > B > C",
+          "C > A > B",
+          "B > C > A"
+        ],
+        "answer": 0
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 3",
+        "type": "essay",
+        "q": "الأداءات المنزلية (1): يتحرك قارب في نهر ويوجه قائده مقدمة القارب عموديًا على ضفتي النهر، بينما يجري تيار الماء شرقًا. فسر كيف يتأثر اتجاه حركة القارب بالنسبة إلى الأرض باتجاه حركة القارب بالنسبة إلى الماء الساكن.",
+        "explanation": "اتجاه حركة القارب بالنسبة للأرض هو محصلة جمع متجهي سرعة القارب بالنسبة للماء الساكن وسرعة تيار الماء؛ فيميل المسار من الاتجاه العمودي نحو الشرق بزاوية θ بحيث tan(θ) = v_تيار / v_قارب."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 4",
+        "type": "essay",
+        "q": "فسر سبب وصول القارب إلى نقطة تختلف عن النقطة المقابلة مباشرة لموضع انطلاقه عندما يوجه قائده مقدمته عموديًا والماء يجري شرقًا، موضحًا دور جمع متجهي السرعة في تحديد اتجاه حركة القارب الفعلية بالنسبة إلى الأرض.",
+        "explanation": "لأن سرعة القارب الفعلية بالنسبة للأرض تساوي الجمع الاتجاهي: v_محصلة = v_قارب + v_تيار، فينتج متجه مائل يجمع بين الحركة العمودية على الضفة والانجراف الأفقي مع التيار."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 4",
+        "type": "essay",
+        "q": "ينقل حزام مائل صندوقًا بسرعة ثابتة في اتجاه يصنع زاوية 60° على الأفقي. فكم تكون النسبة بين المركبة الرأسية والمركبة الأفقية لسرعة الصندوق (vy / vx)؟",
+        "explanation": "vy = v sin(60°)، vx = v cos(60°). إذن النسبة vy / vx = tan(60°) = √3 ≈ 1.73."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 4",
+        "type": "mcq",
+        "q": "يعبر قارب نهرًا عرضه 120 m بسرعة 6.0 m/s عموديًا على الضفتين، بينما يتحرك تيار الماء بسرعة 8.0 m/s شرقًا. ما مقدار الإزاحة التي يقطعها القارب شرقًا أثناء عبوره النهر؟",
+        "explanation": "زمن العبور t = 120 / 6.0 = 20 s. الإزاحة شرقًا x = v_تيار × t = 8.0 × 20 = 160 m.",
+        "options": [
+          "80 m",
+          "120 m",
+          "160 m",
+          "240 m"
+        ],
+        "answer": 2
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 4",
+        "type": "mcq",
+        "q": "تحرك قارب بسرعة 5.0 m/s بالنسبة للماء، ويجري تيار النهر شرقًا بسرعة 3.0 m/s. وُجِّهت مقدمة القارب بميل عكس التيار ليعبر عموديًا على الضفة. فما مقدار سرعته بالنسبة إلى الضفة؟",
+        "explanation": "بما أن القارب يعبر عموديًا عكس التيار: v_ضفة = √(5.0² - 3.0²) = √(25 - 9) = 4.0 m/s.",
+        "options": [
+          "2.0 m/s",
+          "4.0 m/s",
+          "5.0 m/s",
+          "8.0 m/s"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 5",
+        "type": "essay",
+        "q": "في الشكلين الموضحين لقطارين (ص 5): أي القطارين ساكن وأيهما متحرك وفي أي جهة؟ فسر إجابتك.",
+        "explanation": "القطار الأيسر متحرك نحو اليمين لأن مواضعه المتتالية تتغير بمرور الزمن بالنسبة للأرض، والقطار الأيمن ساكن لأن مواضعه متطابقة في نفس المكان."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 5",
+        "type": "mcq",
+        "q": "يتحرك قطار شرقًا بسرعة 8.0 m/s بينما يسقط المطر رأسيًا إلى أسفل بسرعة 6.0 m/s بالنسبة للأرض. فما مقدار سرعة المطر بالنسبة إلى راكب القطار؟",
+        "explanation": "المتجهان متعامدان: v_rel = √(8.0² + 6.0²) = √(64 + 36) = 10 m/s.",
+        "options": [
+          "2.0 m/s",
+          "7.0 m/s",
+          "10 m/s",
+          "14 m/s"
+        ],
+        "answer": 2
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 5",
+        "type": "essay",
+        "q": "تطير الطائرة A شرقًا بسرعة 12 m/s وتطير الطائرة B شمالًا بسرعة 5.0 m/s. فما مقدار سرعة الطائرة B بالنسبة إلى الطائرة A؟",
+        "explanation": "v_BA = √(v_B² + v_A²) = √(5.0² + 12²) = √(25 + 144) = 13 m/s."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 5",
+        "type": "essay",
+        "q": "انطلقت سيارتان من تقاطع واحد في اللحظة نفسها على طريقين متعامدين: تحركت A شرقًا بسرعة 15 m/s وتحركت B شمالًا بسرعة 20 m/s. احسب بعد 12 s: [أ] المسافة بينهما، [ب] السرعة النسبية للسيارة A بالنسبة لـ B.",
+        "explanation": "[أ] d_A = 15×12 = 180 m، d_B = 20×12 = 240 m ⇒ المسافة = √(180² + 240²) = 300 m.\n[ب] v_AB = √(15² + 20²) = 25 m/s."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 5",
+        "type": "essay",
+        "q": "يتحرك قطار شرقًا بسرعة 8.0 m/s بالنسبة للأرض بينما يسقط المطر رأسيًا لأسفل بسرعة 6.0 m/s: (أ) مقدار سرعة المطر بالنسبة لراكب القطار، (ب) الزاوية التي تصنعها قطرات المطر مع اتجاه حركة القطار، (ج) ماذا يحدث للزاوية مع الأفقي إذا هبت رياح في اتجاه حركة القطار بسرعة 8.0 m/s؟",
+        "explanation": "(أ) 10 m/s.\n(ب) tan(θ) = 6.0 / 8.0 = 0.75 ⇒ θ ≈ 36.87°.\n(ج) إذا هبت رياح بسرعة 8.0 m/s في اتجاه حركة القطار تزداد المركبة الأفقية للمطر في اتجاه القطار فتتغير زاوية ميله مع الأفقي (وتصبح 90° أي سقوطًا رأسيًا بالنسبة للراكب إذا أصبحت سرعته الأفقية مساوية لسرعة القطار)."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 6",
+        "type": "mcq",
+        "q": "يجري لاعب A شرقًا بسرعة 8 m/s، بينما تتحرك الكرة B شمالًا بسرعة 6 m/s. فما الزاوية التي يصنعها اتجاه سرعة الكرة بالنسبة إلى اللاعب مع اتجاه الغرب؟",
+        "explanation": "tan(θ) = 6/8 = 0.75 ⇒ θ ≈ 37° شمال الغرب.",
+        "options": [
+          "37° جنوب الغرب",
+          "37° شمال الغرب",
+          "53° شمال الغرب",
+          "90° غربًا"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 6",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة أ - 1): يتحرك قارب 4.0 m/s نحو الشمال بالنسبة إلى ماء النهر، بينما يجري التيار 3.0 m/s نحو الشرق بالنسبة إلى الضفة. أي الاختيارات يعبر عن سرعة القارب بالنسبة إلى الضفة؟",
+        "explanation": "v = √(4.0² + 3.0²) = 5.0 m/s باتجاه الشمال الشرقي (tan(θ) = 3/4 ⇒ θ ≈ 37° شرق الشمال).",
+        "options": [
+          "5.0 m/s نحو الشمال الشرقي",
+          "1.0 m/s نحو الشمال",
+          "7.0 m/s نحو الشرق",
+          "12 m/s نحو الشمال الغربي"
+        ],
+        "answer": 0
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 6",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة أ - 2): يسقط المطر رأسيًا بالنسبة إلى الأرض، بينما يتحرك قطار أفقيًا نحو اليمين. كيف يبدو اتجاه حركة قطرات المطر بالنسبة إلى راكب داخل القطار؟",
+        "explanation": "بسبب السرعة النسبية وطرح سرعة القطار نحو اليمين، يبدو المطر مائلًا إلى أسفل ونحو نهاية (خلف) القطار.",
+        "options": [
+          "رأسيًا إلى أسفل",
+          "إلى أسفل ونحو نهاية القطار",
+          "إلى أسفل ونحو مقدمة القطار",
+          "أفقيًا في اتجاه حركة القطار"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 6",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة أ - 3): تتجه طائرة نحو الشمال بسرعة 1200 m/s بالنسبة للهواء الساكن، عندما تدخل مجالًا جويًا تهب فيه رياح بسرعة 150 m/s نحو الشرق عموديًا على اتجاه حركة الطائرة. احسب: (أ) مقدار السرعة المحصلة للطائرة بالنسبة إلى الأرض، (ب) زاوية انحراف مسار الطائرة شرق الشمال.",
+        "explanation": "(أ) v = √(1200² + 150²) = √(1440000 + 22500) = √1462500 ≈ 1209.3 m/s.\n(ب) tan(θ) = 150 / 1200 = 0.125 ⇒ θ = tan⁻¹(0.125) ≈ 7.13° شرق الشمال."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 6",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة أ - 4): وجه قائد قارب قاربه عموديًا على ضفة نهر عرضه 160 m، فقطع القارب مسارًا مستقيمًا طوله 200 m بالنسبة إلى الضفة حتى وصل إلى الضفة المقابلة. (أ) احسب المسافة التي انجرفها القارب في اتجاه التيار، (ب) أوجد النسبة بين سرعة التيار وسرعة القارب بالنسبة إلى الماء.",
+        "explanation": "(أ) x = √(200² - 160²) = √(40000 - 25600) = √14400 = 120 m.\n(ب) النسبة v_تيار / v_قارب = 120 / 160 = 3/4 = 0.75."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 7",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة أ - 5): لا يؤثر تيار النهر الموازي للضفتين في زمن عبور قارب موجه عموديًا على الضفة، إذا ظلت سرعته بالنسبة إلى الماء ثابتة. فسر ذلك.",
+        "explanation": "لأن زمن العبور يعتمد فقط على عرض النهر والمركبة العمودية للسرعة (t = d / v_⊥)، بينما يكتفي التيار الموازي بإزاحة القارب مع مجرى النهر دون تغيير مركبته العمودية."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 7",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة ب - 1): يجري ماء نهر بسرعة 2.0 m/s نحو الشرق، ويوجه قائد قارب قاربه بسرعة 4.0 m/s بالنسبة إلى الماء بزاوية 30° الشمال الغربي. ما اتجاه حركة القارب بالنسبة إلى الضفة؟",
+        "explanation": "المركبة الأفقية للقارب غربًا = 4.0 × sin(30°) = 2.0 m/s وتلغي سرعة التيار 2.0 m/s شرقًا، فتبقى المركبة الشمالية فقط فيتحرك شمالًا في خط مستقيم.",
+        "options": [
+          "شمالًا في خط مستقيم",
+          "نحو الشمال الشرقي",
+          "نحو الشمال الغربي",
+          "شرقًا بمحاذاة الضفة"
+        ],
+        "answer": 0
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 7",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة ب - 2): تتحرك طائرة بسرعة 120 m/s نحو الشرق بالنسبة للهواء الساكن، عندما تدخل مجالًا جويًا تهب فيه رياح متعامدة بسرعة 50 m/s نحو الشمال. ما سرعة الطائرة بالنسبة إلى الأرض؟",
+        "explanation": "v = √(120² + 50²) = √16900 = 130 m/s، والزاوية شمال الشرق tan(θ) = 50/120 ⇒ θ ≈ 22.6° ≈ 23° شمال الشرق.",
+        "options": [
+          "70 m/s نحو الشرق",
+          "170 m/s نحو الشمال الشرقي",
+          "130 m/s بزاوية 23° شمال الشرق",
+          "130 m/s بزاوية 67° شمال الشرق"
+        ],
+        "answer": 2
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 7",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة ب - 3): يعبر قارب نهرًا عرضه 200 m متجهًا عموديًا على الضفة. كانت سرعته بالنسبة إلى الماء 8.0 m/s خلال النصف الأول من عرض النهر، ثم انخفضت إلى 4.0 m/s خلال النصف الثاني، بينما ظل التيار منتظمًا بسرعة 6.0 m/s نحو الشرق. (أ) احسب الزمن الكلي لعبور النهر، (ب) احسب مقدار انجراف القارب شرقًا.",
+        "explanation": "(أ) t = t1 + t2 = (100/8.0) + (100/4.0) = 12.5 + 25 = 37.5 s.\n(ب) الانجراف شرقًا x = v_تيار × t_الكلي = 6.0 × 37.5 = 225 m."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 7",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة ب - 4): تريد طائرة أن تتحرك بالنسبة إلى الأرض في اتجاه الشمال تمامًا، بينما تهب رياح بسرعة 100 m/s نحو الشرق. إذا كانت سرعة الطائرة بالنسبة إلى الهواء الساكن 260 m/s، احسب: (أ) زاوية توجيه مقدمة الطائرة غرب الشمال، (ب) مقدار السرعة المحصلة للطائرة بالنسبة إلى الأرض.",
+        "explanation": "(أ) sin(θ) = 100 / 260 ⇒ θ = sin⁻¹(5/13) ≈ 22.62° غرب الشمال.\n(ب) v = √(260² - 100²) = √(67600 - 10000) = √57600 = 240 m/s."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 7",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة ب - 5): فسر: يرى راكب في قطار ساكن قطرات المطر الرأسية في اتجاه مختلف عن الاتجاه الذي يراه راكب في قطار متحرك.",
+        "explanation": "لأن سرعة الراكب في القطار الساكن تساوي صفرًا فيرى السرعة الحقيقية الرأسية للمطر، أما في القطار المتحرك فتُطرح سرعة القطار الأفقية اتجاهيًا من سرعة المطر (v_rel = v_مطر - v_قطار) فيظهر المطر مائلًا."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 8",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة ج - 1): يعبر قارب نهرًا عرضه 120 m بسرعة 6.0 m/s عموديًا على الضفة بالنسبة إلى الماء الساكن، بينما يجري التيار بسرعة 2.5 m/s. ما المسافة التي ينجرفها القارب مع التيار حتى يصل إلى الضفة المقابلة؟",
+        "explanation": "t = 120 / 6.0 = 20 s. المسافة المنجرفة x = 2.5 × 20 = 50 m.",
+        "options": [
+          "25 m",
+          "50 m",
+          "72 m",
+          "130 m"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 8",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة ج - 2): يسقط المطر رأسيًا بسرعة 8.0 m/s، ويتحرك قطار أفقيًا بسرعة 6.0 m/s. ما زاوية ميل المسار الظاهري للقطرات على الاتجاه الرأسي؟",
+        "explanation": "tan(θ) = 6.0 / 8.0 = 0.75 ⇒ θ ≈ 36.87° ≈ 37° مع الرأسي.",
+        "options": [
+          "37°",
+          "49°",
+          "53°",
+          "60°"
+        ],
+        "answer": 0
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 8",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة ج - 3): تتحرك طائرة في مرحلتين متتاليتين، بينما تهب رياح ثابتة بسرعة 60 m/s نحو الشرق ومتعامدة مع اتجاه حركة الطائرة بالنسبة للهواء. في المرحلة الأولى تطير الطائرة شمالًا بسرعة 180 m/s لمدة 400 s، ثم تطير شمالًا بسرعة 240 m/s لمدة 300 s. (أ) احسب مقدار الإزاحة المحصلة للطائرة بالنسبة إلى الأرض خلال المرحلتين، (ب) احسب مقدار واتجاه السرعة المتجهة المتوسطة.",
+        "explanation": "(أ) الإزاحة شمالًا: d_N = (180×400) + (240×300) = 72000 + 72000 = 144000 m. الإزاحة شرقًا: d_E = 60 × (400 + 300) = 42000 m. الإزاحة المحصلة = √(144000² + 42000²) = 150000 m (150 km).\n(ب) السرعة المتجهة المتوسطة = 150000 / 700 ≈ 214.3 m/s بزاوية tan⁻¹(42000/144000) ≈ 16.26° شرق الشمال."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 8",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة ج - 4): يجري ماء نهر عرضه 240 m بسرعة 3.0 m/s نحو الشرق، وتبلغ سرعة قارب بالنسبة إلى الماء 5.0 m/s. وُجّه القارب بزاوية نحو الغرب من العمود على الضفة حتى يصل إلى النقطة المقابلة لنقطة انطلاقه مباشرة. (أ) احسب زاوية توجيه القارب مع العمود على الضفة، (ب) احسب الزمن اللازم لعبور النهر.",
+        "explanation": "(أ) sin(θ) = 3.0 / 5.0 = 0.6 ⇒ θ = sin⁻¹(0.6) ≈ 36.87° غرب العمودي.\n(ب) v_⊥ = √(5.0² - 3.0²) = 4.0 m/s ⇒ t = 240 / 4.0 = 60 s."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-1): متجهات السرعة والسرعة النسبية",
+        "page": "ص 8",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة ج - 5): فسر: تبدو قطرات المطر الرأسية مائلة لراكب داخل قطار متحرك.",
+        "explanation": "لأن الراكب يتحرك أفقيًا مع القطار، فتظهر القطرات بالنسبة له وكأنها تجمع بين حركتها الرأسية لأسفل وحركة أفقية ظاهرية في عكس اتجاه حركة القطار."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 9",
+        "type": "essay",
+        "q": "الأداءات الصفية (1): يوضح الشكل مسار قذيفة تنطلق أفقيًا من مدفع بسرعة ابتدائية (v) حتى وصلت للنقطة (B): (أ) أي النقاط (1, 2, 3) يكون عندها المركبة الأفقية للسرعة أكبر مع التفسير؟ (ب) أي النقاط يكون عندها المركبة الرأسية للسرعة أكبر مع التفسير؟ (ج) اكتب قانونًا لحساب المسافة الأفقية AB. (د) اكتب قانونًا لحساب المسافة الرأسية CB. (هـ) عند زيادة سرعة إطلاق القذيفة إلى (2v) من نفس الارتفاع ماذا يحدث لزمن الوصول والمدى الأفقي؟",
+        "explanation": "(أ) متساوية عند جميع النقاط (1, 2, 3) لعدم وجود قوة أفقية (العجلة الأفقية = 0).\n(ب) أكبر عند النقطة (3) لأن السرعة الرأسية تتزايد للأسفل بتأثير الجاذبية.\n(ج) AB = v_x × t.\n(د) CB = 0.5 × g × t².\n(هـ) زمن الوصول يظل ثابتًا (لثبات الارتفاع)، والمدى الأفقي يتضاعف."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 9",
+        "type": "essay",
+        "q": "الأداءات الصفية (2): قُذف جسم أفقيًا بسرعة 14.7 m/s من ارتفاع 19.6 m فوق سطح الأرض (g = 9.8 m/s²). أوجد: (أ) الزمن الذي يستغرقه للوصول للأرض، (ب) المدى الأفقي، (ج) سرعة الجسم قبل اصطدامه بالأرض مباشرة.",
+        "explanation": "(أ) t = √(2y/g) = √(2×19.6 / 9.8) = 2.0 s.\n(ب) x = 14.7 × 2.0 = 29.4 m.\n(ج) v_y = 9.8 × 2.0 = 19.6 m/s ⇒ v = √(14.7² + 19.6²) = 24.5 m/s."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 9",
+        "type": "mcq",
+        "q": "الأداءات المنزلية (1 - 1): تتميز الحركة الأفقية لمقذوف أفقي من ارتفاع معين بـ:",
+        "explanation": "بإهمال مقاومة الهواء لا توجد قوة أفقية، فتكون السرعة الأفقية ثابتة.",
+        "options": [
+          "تسارع ثابت",
+          "سرعة ثابتة",
+          "تسارع متزايد",
+          "سرعة متزايدة"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 9",
+        "type": "mcq",
+        "q": "الأداءات المنزلية (1 - 2): مضاعفة السرعة الأفقية الابتدائية لمقذوف أفقي مع الحفاظ على الارتفاع ثابتًا سيؤدي إلى:",
+        "explanation": "الزمن ثابت لأن الارتفاع ثابت، وبما أن x = v_x × t فإن مضاعفة v_x تضاعف المدى الأفقي.",
+        "options": [
+          "مضاعفة زمن الطيران",
+          "خفض زمن الطيران إلى النصف",
+          "مضاعفة المدى الأفقي",
+          "زيادة المدى الأفقي إلى أربع مرات"
+        ],
+        "answer": 2
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 9",
+        "type": "essay",
+        "q": "الأداءات المنزلية (1 - 3): يُطلق جسم أفقيًا بسرعة 4.0 m/s من ارتفاع معين، ويصل إلى سطح الأرض خلال 2.0 s. احسب الارتفاع الذي قُذف منه الجسم والمدى الأفقي له (g = 10 m/s²).",
+        "explanation": "الارتفاع y = 0.5 × 10 × (2.0)² = 20 m. المدى الأفقي x = 4.0 × 2.0 = 8.0 m."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 10",
+        "type": "essay",
+        "q": "ماذا يحدث للمدى الأفقي للجسم المقذوف أفقيًا إذا زاد ارتفاع نقطة القذف، مع بقاء السرعة الأفقية الابتدائية ثابتة؟ وضح السبب.",
+        "explanation": "يزداد المدى الأفقي؛ لأن زيادة الارتفاع تزيد من زمن السقوط (t = √(2h/g))، ومع ثبات السرعة الأفقية يزداد المدى x = v_x × t."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 10",
+        "type": "essay",
+        "q": "قُذف جسم أفقيًا من أعلى مبنى ارتفاعه 45 m بسرعة أفقية ابتدائية 20 m/s مع إهمال مقاومة الهواء واعتبار g = 10 m/s². احسب: 1. زمن وصول الجسم إلى الأرض، 2. المدى الأفقي الذي يقطعه الجسم.",
+        "explanation": "1. t = √(2×45 / 10) = √9 = 3.0 s.\n2. x = 20 × 3.0 = 60 m."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 10",
+        "type": "essay",
+        "q": "الأداءات الصفية (2 - 1): قُذفت قذيفتان أفقيًا: الأولى من ارتفاع 20 m بسرعة 10 m/s، والثانية من ارتفاع 80 m بسرعة 20 m/s (g = 10 m/s²). أوجد النسبة بين: زمن وصول الأولى إلى الثانية، والمدى الأفقي للأولى إلى الثانية.",
+        "explanation": "t1 = √(40/10) = 2 s، t2 = √(160/10) = 4 s ⇒ نسبة الزمن t1/t2 = 2/4 = 1/2.\nx1 = 10×2 = 20 m، x2 = 20×4 = 80 m ⇒ نسبة المدى x1/x2 = 20/80 = 1/4."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 10",
+        "type": "essay",
+        "q": "الأداءات الصفية (2 - 2): ماذا يحدث لزمن وصول الجسم إلى الأرض ومداه الأفقي إذا تم قذف الجسم أفقيًا من نفس الارتفاع ولكن بسرعة أفقية أكبر؟ وضح السبب.",
+        "explanation": "زمن الوصول يظل ثابتًا (لأن الارتفاع ثابت)، بينما يزداد المدى الأفقي لأن x = v_x × t."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 10",
+        "type": "mcq",
+        "q": "الأداءات المنزلية (2 - 1): تتميز حركة المقذوف الأفقي من ارتفاع معين بـ:",
+        "explanation": "الحركة الأفقية منتظمة بسرعة ثابتة، لذا العجلة الأفقية تساوي صفرًا.",
+        "options": [
+          "عجلة صفرية خلال الحركة الأفقية للمقذوف",
+          "عجلة صفرية خلال الحركة الرأسية للمقذوف",
+          "عجلة مساوية لتسارع الجاذبية خلال الحركة الأفقية",
+          "عجلة مساوية لنصف تسارع الجاذبية خلال الحركة الرأسية"
+        ],
+        "answer": 0
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 10",
+        "type": "mcq",
+        "q": "الأداءات المنزلية (2 - 2): ماذا يحدث عند زيادة السرعة الأفقية الابتدائية لمقذوف أفقي مع الحفاظ على الارتفاع ثابتًا؟",
+        "explanation": "زمن الطيران يعتمد على الارتفاع الرأسي فقط فيظل ثابتًا.",
+        "options": [
+          "زيادة زمن الطيران",
+          "ثبات زمن الطيران",
+          "ثبات المدى الأفقي",
+          "نقص المدى الأفقي"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 11",
+        "type": "essay",
+        "q": "قُذفت قذيفتان أفقيًا: الأولى ارتفاعها h وسرعتها v، والثانية ارتفاعها 4h وسرعتها 2v (تسارع الجاذبية ثابت). أوجد النسبة بين: زمن وصول الأولى إلى الثانية، والمدى الأفقي للأولى إلى الثانية.",
+        "explanation": "نسبة الزمن t1/t2 = √(h/4h) = 1/2. نسبة المدى x1/x2 = (v·t1)/(2v·t2) = (1/2)×(1/2) = 1/4."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 11",
+        "type": "essay",
+        "q": "تنطلق كرة بلياردو من طاولة ارتفاعها 0.60 m بسرعة أفقية ابتدائية 2.4 m/s. ما الزمن اللازم لكي تسقط كرة البلياردو على الأرض والمسافة الأفقية بين حافة الطاولة ومكان هبوط الكرة؟ (g = 9.8 m/s²)",
+        "explanation": "t = √(2×0.60 / 9.8) ≈ 0.35 s. المسافة الأفقية x = 2.4 × 0.35 ≈ 0.84 m."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 11",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة أ - 1): قُذف جسم أفقيًا من الدور الرابع لمبنى مكون من عشرة أدوار، ثم قُذف أفقيًا من الدور العاشر بنفس السرعة الأفقية الابتدائية، فإن:",
+        "explanation": "بزيادة الارتفاع (من الدور الرابع للعاشر) يزداد زمن الوصول للأرض، ومع ثبات السرعة الأفقية يزداد المدى الأفقي.",
+        "options": [
+          "زمن الوصول يقل والمدى يقل",
+          "زمن الوصول يقل والمدى يزيد",
+          "زمن الوصول يزيد والمدى يزيد",
+          "زمن الوصول يزيد والمدى يقل"
+        ],
+        "answer": 2
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 11",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة أ - 2): تحلق مروحية أفقيًا بسرعة v وعلى ارتفاع y، وعليها أن تسقط حزمة طعام لرجل يقف على الأرض. ما المسافة التي تفصل المروحية عن الرجل عند إسقاط حزمة الطعام؟",
+        "explanation": "الزمن t = √(2y/g) والمسافة الأفقية التي تقطعها الحزمة (والمروحية بنفس السرعة الأفقية v) تساوي x = v × t = v √(2y/g).",
+        "options": [
+          "√(2gy/v² + y²)",
+          "v √(2y/g)",
+          "√(2gv²y + y²)",
+          "√(2gv²y + 1)/y²"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 11",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة أ - 3): يُطلق جسم أفقيًا بسرعة 6.0 m/s من ارتفاع معين، ويصل إلى سطح الأرض خلال 3.0 s. احسب الارتفاع الذي قُذف منه الجسم والمدى الأفقي له (g = 10 m/s²).",
+        "explanation": "الارتفاع h = 0.5 × 10 × (3.0)² = 45 m. المدى الأفقي x = 6.0 × 3.0 = 18 m."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 12",
+        "type": "essay",
+        "q": "ماذا يحدث لزمن وصول الجسم إلى الأرض ومداه الأفقي إذا تم قذف الجسم أفقيًا من نفس الارتفاع ولكن بسرعة أفقية أقل؟",
+        "explanation": "زمن الوصول يظل ثابتًا (لأن الارتفاع ثابت)، بينما يقل المدى الأفقي لأن x = v_x × t."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 12",
+        "type": "essay",
+        "q": "تنطلق كرة بلياردو من طاولة ارتفاعها 0.75 m بسرعة أفقية ابتدائية 1.5 m/s. ما المسافة الأفقية بين حافة الطاولة ومكان هبوط الكرة؟ (g = 9.8 m/s²)",
+        "explanation": "t = √(2×0.75 / 9.8) ≈ 0.391 s ⇒ x = 1.5 × 0.391 ≈ 0.59 m."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 12",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة ب - 1): قُذف جسم أفقيًا من ارتفاع معين بسرعة ابتدائية v. إذا تم مضاعفة السرعة الأفقية مع بقاء الارتفاع ثابتًا، فإن زمن وصول الجسم إلى الأرض:",
+        "explanation": "زمن الوصول يعتمد على الارتفاع الرأسي وعجلة الجاذبية فقط ولا يتغير بتغير السرعة الأفقية.",
+        "options": [
+          "يتضاعف",
+          "ينخفض إلى النصف",
+          "لا يتغير",
+          "يصبح أربعة أضعاف"
+        ],
+        "answer": 2
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 12",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة ب - 2): تتميز حركة المقذوف الأفقي من ارتفاع معين بـ:",
+        "explanation": "خلال الحركة الرأسية يخضع المقذوف لتسارع الجاذبية الأرضية g.",
+        "options": [
+          "تسارع موجب خلال الحركة الأفقية",
+          "تسارع سالب خلال الحركة الأفقية",
+          "تسارع مساوٍ لتسارع الجاذبية خلال الحركة الرأسية",
+          "تسارع مساوٍ لربع تسارع الجاذبية خلال الحركة الرأسية"
+        ],
+        "answer": 2
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 12",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة ب - 3): قُذف جسم أفقيًا من ارتفاع h بسرعة أفقية v. ماذا يحدث لكل من زمن وصول الجسم إلى الأرض والمدى الأفقي إذا زاد الارتفاع إلى 4h مع بقاء السرعة الأفقية ثابتة؟ وضح السبب.",
+        "explanation": "يزداد زمن الوصول إلى الضعف (لأن t ∝ √h فتصبح √4 = 2 أمثال)، وبالتالي يزداد المدى الأفقي إلى الضعف لأن x = v_x × t."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 12",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة ب - 4): قُذفت عملتان A وB أفقيًا من نفس الارتفاع وفي نفس اللحظة: A بسرعة v0 وB تركت سقوطًا حرًا. أي العملتين تصل سطح الأرض أولًا؟ مع التفسير.",
+        "explanation": "تصل العملتان معًا في نفس اللحظة؛ لأن الحركة الرأسية لكلتيهما تبدأ من سرعة رأسية ابتدائية صفر وتخضع لنفس الارتفاع وعجلة الجاذبية."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 12",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة ب - 5): قُذف جسم أفقيًا بسرعة 8 m/s من ارتفاع 30 m فوق سطح الأرض (g = 10 m/s²). أوجد: (أ) الزمن الذي يستغرقه للوصول للأرض، (ب) المدى الأفقي.",
+        "explanation": "(أ) t = √(2×30 / 10) = √6 ≈ 2.45 s.\n(ب) x = 8 × 2.45 ≈ 19.6 m."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 12",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة ج - 1): نقصان السرعة الأفقية الابتدائية لمقذوف أفقي إلى النصف مع الحفاظ على الارتفاع ثابتًا سيؤدي إلى:",
+        "explanation": "زمن الطيران ثابت والمدى x = v_x × t يتناسب طرديًا مع السرعة الأفقية فينقص إلى النصف.",
+        "options": [
+          "نقصان زمن الطيران إلى النصف",
+          "زيادة زمن الطيران إلى الضعف",
+          "نقصان المدى الأفقي إلى النصف",
+          "زيادة المدى الأفقي إلى الضعف"
+        ],
+        "answer": 2
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 12",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة ج - 2): تتميز حركة المقذوف الأفقي من ارتفاع معين أثناء سقوطه نحو سطح الأرض بـ:",
+        "explanation": "تزداد السرعة الرأسية لأسفل باستمرار تحت تأثير الجاذبية الأرضية، بينما تظل السرعة الأفقية ثابتة.",
+        "options": [
+          "زيادة سرعته الأفقية مع مرور الوقت",
+          "نقصان سرعته الأفقية مع مرور الوقت",
+          "زيادة سرعته الرأسية مع مرور الوقت",
+          "نقصان سرعته الرأسية مع مرور الوقت"
+        ],
+        "answer": 2
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 12",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة ج - 3): تم ركل كرة قدم أفقيًا من تلة يبلغ ارتفاعها 22.0 m وسقطت على مسافة 35.0 m من حافة التلة. ما مقدار السرعة الأفقية الابتدائية للكرة؟ (g = 9.8 m/s²)",
+        "explanation": "t = √(2×22.0 / 9.8) ≈ 2.12 s ⇒ v0 = 35.0 / 2.12 ≈ 16.5 m/s."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 13",
+        "type": "essay",
+        "q": "ماذا يحدث لزمن وصول الجسم إلى الأرض ومداه الأفقي إذا تم قذف الجسم أفقيًا من ارتفاع أكبر مع ثبات السرعة الأفقية الابتدائية للقذف؟",
+        "explanation": "يزداد كل من زمن الوصول إلى الأرض والمدى الأفقي."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-2): حركة المقذوفات الأفقية",
+        "page": "ص 13",
+        "type": "essay",
+        "q": "يُطلق جسم أفقيًا بسرعة 3.0 m/s من ارتفاع معين، فيصل إلى الأرض خلال 3.0 s. أوجد المدى الأفقي (x) والارتفاع (h) (g = 10 m/s²).",
+        "explanation": "المدى الأفقي x = 3.0 × 3.0 = 9.0 m. الارتفاع h = 0.5 × 10 × (3.0)² = 45 m."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 13",
+        "type": "essay",
+        "q": "الأداءات الصفية (1): عند قذف جسم من سطح الأرض بسرعة ابتدائية v0 وبزاوية θ مع الأفقي: اكتب قوانين: 2. v0x، 3. v0y، 4. عند الموضع (1) (vx1, vy1, v1, X, Y)، 5. أقصى ارتفاع H، 6. المدى الأفقي R، 7. عند أقصى ارتفاع (vx2, vy2).",
+        "explanation": "2. v0x = v0 cosθ | 3. v0y = v0 sinθ.\n4. vx1 = v0 cosθ، vy1 = v0 sinθ - gt1، v1 = √(vx1² + vy1²)، X = (v0 cosθ)t1، Y = (v0 sinθ)t1 - 0.5gt1².\n5. H = (v0 sinθ)² / (2g) | 6. R = (v0² sin 2θ) / g.\n7. عند أقصى ارتفاع: vx2 = v0 cosθ، vy2 = 0."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 14",
+        "type": "mcq",
+        "q": "الأداءات المنزلية (1 - 1): تتميز الحركة الأفقية لمقذوف بزاوية بـ:",
+        "explanation": "الحركة الأفقية للمقذوف تتم بسرعة ثابتة في غياب قوة أفقية.",
+        "options": [
+          "تسارع ثابت",
+          "سرعة ثابتة",
+          "تسارع متزايد",
+          "سرعة متزايدة"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 14",
+        "type": "mcq",
+        "q": "الأداءات المنزلية (1 - 2): تسارع الحركة الأفقية لمقذوف بزاوية يساوي:",
+        "explanation": "التسارع الأفقي يساوي صفرًا.",
+        "options": [
+          "صفرًا",
+          "نصف قيمة تسارع الجاذبية الأرضية",
+          "تسارع الجاذبية الأرضية",
+          "ضعف قيمة تسارع الجاذبية الأرضية"
+        ],
+        "answer": 0
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 14",
+        "type": "essay",
+        "q": "الأداءات المنزلية (1 - 3): تقذف كرة صغيرة من سطح الأرض بسرعة ابتدائية 15 m/s بزاوية 60° مع الأفقي (g = 10 m/s²). إذا عادت لنفس مستوى الإطلاق احسب: (أ) زمن الوصول لأقصى ارتفاع، (ب) زمن التحليق الكلي، (ج) المدى الأفقي، (د) أقصى ارتفاع.",
+        "explanation": "(أ) t = (15 sin 60°) / 10 ≈ 1.3 s.\n(ب) T = 2t ≈ 2.6 s.\n(ج) R = (15 cos 60°) × 2.6 ≈ 19.5 m.\n(د) H = (15 sin 60°)² / (2×10) ≈ 8.44 m."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 14",
+        "type": "essay",
+        "q": "الأداءات الصفية (2): اكتب: 1. طريقتين لزيادة زمن التحليق الكلي، 2. طريقتين لزيادة أقصى ارتفاع، 3. طريقتين لزيادة المدى الأفقي، 4. زاوية أقصى مدى أفقي مع التفسير، 5. الزاوية البديلة لـ 60° لنفس المدى الأفقي مع التفسير.",
+        "explanation": "1. زيادة السرعة الابتدائية v0 أو زيادة زاوية القذف θ مع الأفقي.\n2. زيادة السرعة الابتدائية v0 أو زيادة زاوية القذف θ.\n3. زيادة السرعة الابتدائية v0 أو جعل زاوية القذف 45°.\n4. الزاوية 45° لأن sin(2×45°) = sin 90° = 1 (أكبر قيمة).\n5. الزاوية 30° لأن sin(2×30°) = sin 60° = sin(2×60°)."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 15",
+        "type": "mcq",
+        "q": "الأداءات المنزلية (2 - 1): تتميز الحركة الرأسية لأعلى لمقذوف بزاوية بـ:",
+        "explanation": "أثناء الصعود الرأسي تتناقص السرعة الرأسية بفعل الجاذبية حتى تصبح صفرًا عند أقصى ارتفاع.",
+        "options": [
+          "تسارع متناقص",
+          "سرعة متناقصة",
+          "تسارع متزايد",
+          "سرعة متزايدة"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 15",
+        "type": "mcq",
+        "q": "الأداءات المنزلية (2 - 2): عند أقصى ارتفاع، المركبة الرأسية لسرعة مقذوف بزاوية تساوي:",
+        "explanation": "تنعدم المركبة الرأسية للسرعة (vy = 0) عند أقصى ارتفاع.",
+        "options": [
+          "صفرًا",
+          "قيمة عظمى",
+          "نصف قيمة المركبة الرأسية الابتدائية",
+          "نفس قيمة المركبة الرأسية الابتدائية"
+        ],
+        "answer": 0
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 15",
+        "type": "essay",
+        "q": "الأداءات المنزلية (2 - 3): تقذف كرة صغيرة من سطح الأرض بسرعة ابتدائية 20 m/s بزاوية 60° مع الأفقي (g = 9.8 m/s²). احسب: (أ) زمن الوصول لأقصى ارتفاع، (ب) زمن التحليق الكلي، (ج) المدى الأفقي، (د) أقصى ارتفاع.",
+        "explanation": "(أ) t = (20 sin 60°) / 9.8 ≈ 1.77 s.\n(ب) T = 2t ≈ 3.53 s.\n(ج) R = (20 cos 60°) × 3.53 ≈ 35.3 m.\n(د) H = (20 sin 60°)² / (2×9.8) ≈ 15.3 m."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 15",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة أ - 1): عند أقصى ارتفاع، مقدار سرعة مقذوف بزاوية تساوي:",
+        "explanation": "عند أقصى ارتفاع vy = 0 وتبقى المركبة الأفقية الثابتة v0x = v0 cosθ.",
+        "options": [
+          "صفرًا",
+          "قيمة عظمى",
+          "نفس قيمة المركبة الرأسية للسرعة الابتدائية",
+          "نفس قيمة المركبة الأفقية للسرعة الابتدائية"
+        ],
+        "answer": 3
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 15",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة أ - 2): قُذف جسم من سطح الأرض بسرعة ابتدائية ثابتة v0 وبزاوية 30° مع الأفقي. بأي زاوية أخرى يجب قذف الجسم بنفس السرعة حتى يصل إلى نفس المدى الأفقي؟",
+        "explanation": "الزاويتان المتتامتان (مجموعهما 90°) تحققان نفس المدى الأفقي، إذن 90° - 30° = 60°.",
+        "options": [
+          "30°",
+          "45°",
+          "60°",
+          "75°"
+        ],
+        "answer": 2
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 15",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة أ - 3): اكتب طريقة لزيادة زمن التحليق الكلي للجسم المقذوف بزاوية (60°) إلى الضعف مع التفسير.",
+        "explanation": "مضاعفة السرعة الابتدائية (2v0) مع ثبات الزاوية؛ لأن زمن التحليق T = (2v0 sinθ)/g يتناسب طرديًا مع السرعة الابتدائية."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 16",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة أ - 4): تم ركل كرة قدم بسرعة أولية 30 m/s بزاوية 60° مع الرأسي. أوجد المدى الأفقي للكرة (g = 9.8 m/s²).",
+        "explanation": "الزاوية مع الأفقي θ = 90° - 60° = 30°. المدى R = (30² × sin 60°) / 9.8 ≈ 79.5 m."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 16",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة أ - 5): قُذف جسم من أعلى مبنى ارتفاعه 50 m بسرعة 15 m/s وبزاوية 30° لأعلى. ما قيمة زمن التحليق الكلي حتى يصل الجسم لسطح الأرض؟ (g = 9.8 m/s²)",
+        "explanation": "بحل المعادلة y = y0 + v0y T - 0.5gT² حيث y=0, y0=50, v0y = 15 sin 30° = 7.5 m/s: نحصل على T ≈ 4.05 s."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 16",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة ب - 1): عند قذف جسم بزاوية مع الأفقي وإهمال مقاومة الهواء، فإن الحركة الرأسية للمقذوف تتميز بـ:",
+        "explanation": "تتغير السرعة الرأسية باستمرار تحت تأثير تسارع ثابت هو عجلة الجاذبية الأرضية.",
+        "options": [
+          "سرعة ثابتة وتسارع يساوي صفرًا",
+          "سرعة متغيرة وتسارع ثابت",
+          "سرعة متزايدة وتسارع متزايد",
+          "سرعة ثابتة وتسارع ثابت"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 16",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة ب - 2): ما زاوية القذف θ التي عندها يكون أقصى ارتفاع يصل إليه الجسم مساويًا للمدى الأفقي للمقذوف؟",
+        "explanation": "بمساواة H = R ينتج tan(θ) = 4 ⇒ θ ≈ 76°.",
+        "options": [
+          "24°",
+          "45°",
+          "76°",
+          "90°"
+        ],
+        "answer": 2
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 16",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة ب - 3): اكتب طريقة لزيادة أقصى ارتفاع يصل إليه الجسم للضعف مع التفسير.",
+        "explanation": "زيادة السرعة الابتدائية بمقدار √2 مرة (v0' = √2 v0) مع ثبات الزاوية؛ لأن أقصى ارتفاع H يتناسب طرديًا مع مربع السرعة الابتدائية (H ∝ v0²)."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 16",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة ب - 4): تم ركل كرة قدم بسرعة أولية 25 m/s بزاوية 60° مع الأفقي. أوجد زمن الطيران (g = 9.8 m/s²).",
+        "explanation": "T = (2 × 25 × sin 60°) / 9.8 ≈ 4.42 s."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 16",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة ب - 5): قُذف جسم من أعلى مبنى ارتفاعه 50 m بسرعة 15 m/s وبزاوية 30°. ما قيمة أقصى ارتفاع فوق سطح الأرض يصل إليه الجسم؟ (g = 9.8 m/s²)",
+        "explanation": "H_total = 50 + (15 sin 30°)² / (2 × 9.8) = 50 + 2.87 ≈ 52.87 m."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 16",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة ج - 1): قُذف جسم بسرعة ابتدائية v0 بزاوية θ مع الأفقي. ماذا يحدث للسرعة الرأسية للمقذوف أثناء صعوده؟",
+        "explanation": "تتباطأ السرعة الرأسية لأعلى بفعل الجاذبية حتى تنعدم عند أقصى ارتفاع.",
+        "options": [
+          "تزداد باستمرار",
+          "تقل تدريجيًا حتى تصبح صفرًا عند أعلى نقطة",
+          "تظل ثابتة",
+          "تصبح مساوية للسرعة الأفقية"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 16",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة ج - 2): ما زاوية القذف θ التي تلزم لوصول المقذوف لأكبر مدى أفقي له دون تغيير سرعة القذف؟",
+        "explanation": "أقصى مدى أفقي يتحقق عند زاوية 45° مع الأفقي.",
+        "options": [
+          "30°",
+          "45°",
+          "60°",
+          "90°"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 17",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة ج - 3): اكتب طريقة لزيادة المدى الأفقي الذي يصل إليه الجسم للضعف مع التفسير.",
+        "explanation": "زيادة السرعة الابتدائية بمقدار √2 مرة (v0' = √2 v0) مع ثبات الزاوية؛ لأن المدى الأفقي R يتناسب طرديًا مع مربع السرعة الابتدائية (R ∝ v0²)."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 17",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة ج - 4): تم ركل كرة قدم بسرعة أولية 20 m/s بزاوية 30° مع الرأسي. أوجد أقصى ارتفاع تصل إليه (g = 9.8 m/s²).",
+        "explanation": "الزاوية مع الأفقي θ = 90° - 30° = 60°. أقصى ارتفاع H = (20 sin 60°)² / (2 × 9.8) ≈ 15.3 m."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-3): حركة المقذوفات بزاوية",
+        "page": "ص 17",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة ج - 5): قُذف جسم من أعلى مبنى ارتفاعه 50 m بسرعة 15 m/s وبزاوية 30°. ما قيمة المدى الأفقي الذي يصل إليه الجسم؟ (g = 9.8 m/s²)",
+        "explanation": "بزمن التحليق T ≈ 4.05 s: المدى الأفقي R = (15 cos 30°) × 4.05 ≈ 52.6 m."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-4 و 1-5): عزم القوة واتزان القوة",
+        "page": "ص 17",
+        "type": "mcq",
+        "q": "الأداءات الصفية (1 - 1): صيغة عزم القوة M عندما تكون القوة عمودية على الذراع هي:",
+        "explanation": "عزم القوة العمودية M = F × d.",
+        "options": [
+          "M = F / d",
+          "M = Fd",
+          "M = F + d",
+          "M = F - d"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-4 و 1-5): عزم القوة واتزان القوة",
+        "page": "ص 17",
+        "type": "mcq",
+        "q": "الأداءات الصفية (1 - 2): عزم القوة هو مقياس لـ:",
+        "explanation": "العزم يقيس قدرة القوة على إحداث دوران حول محور أو نقطة ارتكاز.",
+        "options": [
+          "مقدار القوة فقط",
+          "التأثير الدوراني للقوة حول نقطة",
+          "سرعة الجسم",
+          "طاقة الجسم المخزنة"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-4 و 1-5): عزم القوة واتزان القوة",
+        "page": "ص 17",
+        "type": "mcq",
+        "q": "الأداءات الصفية (1 - 3): وحدة قياس عزم القوة في النظام الدولي هي:",
+        "explanation": "وحدة العزم هي نيوتن.متر (N.m).",
+        "options": [
+          "نيوتن (N)",
+          "جول (J)",
+          "نيوتن.متر (N.m)",
+          "متر/ثانية (m/s)"
+        ],
+        "answer": 2
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-4 و 1-5): عزم القوة واتزان القوة",
+        "page": "ص 17",
+        "type": "essay",
+        "q": "الأداءات الصفية (1 - 4): تؤثر قوة مقدارها 5.0 N عموديًا على ذراع طوله 2.0 m من نقطة الارتكاز، فاحسب عزم القوة.",
+        "explanation": "M = F × d = 5.0 × 2.0 = 10 N.m."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-4 و 1-5): عزم القوة واتزان القوة",
+        "page": "ص 17",
+        "type": "mcq",
+        "q": "الأداءات المنزلية (1 - 1): إذا تضاعف البعد العمودي مع بقاء القوة ثابتة، فإن عزم القوة:",
+        "explanation": "العزم يتناسب طرديًا مع البعد العمودي (M ∝ d)، فيتضاعف بمضاعفة الذراع.",
+        "options": [
+          "يقل إلى النصف",
+          "يتضاعف",
+          "يبقى ثابتًا",
+          "يقل إلى الربع"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-4 و 1-5): عزم القوة واتزان القوة",
+        "page": "ص 17",
+        "type": "mcq",
+        "q": "الأداءات المنزلية (1 - 2): يُفتح الباب بسهولة أكبر عند دفعه من:",
+        "explanation": "زيادة ذراع القوة (البعد عن المفصلة) تزيد العزم فتسهل عملية الفتح.",
+        "options": [
+          "المفصلة مباشرة",
+          "المقبض البعيد عن المفصلة",
+          "منتصف الباب فقط",
+          "لا فرق في أي نقطة"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-4 و 1-5): عزم القوة واتزان القوة",
+        "page": "ص 18",
+        "type": "mcq",
+        "q": "عزم قوة مقداره 12 N.m ناتج عن قوة مقدارها 4.0 N عمودية على الذراع. طول الذراع العمودي يساوي:",
+        "explanation": "d = M / F = 12 / 4.0 = 3.0 m.",
+        "options": [
+          "3.0 m",
+          "8.0 m",
+          "48 m",
+          "33 m"
+        ],
+        "answer": 0
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-4 و 1-5): عزم القوة واتزان القوة",
+        "page": "ص 18",
+        "type": "essay",
+        "q": "قوة مقدارها 3.0 N تؤثر عموديًا عند طرف قضيب أفقي على بعد 2.0 m من نقطة O. فاحسب عزم القوة حول O.",
+        "explanation": "M = 3.0 × 2.0 = 6.0 N.m."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-4 و 1-5): عزم القوة واتزان القوة",
+        "page": "ص 18",
+        "type": "mcq",
+        "q": "الأداءات الصفية (2 - 1): يكون الجسم في حالة اتزان عندما:",
+        "explanation": "حالة الاتزان تعني انعدام التسارع، أي بقاء الجسم ساكنًا أو متحركًا بسرعة ثابتة.",
+        "options": [
+          "تكون سرعته صفرًا دائمًا",
+          "يبقى ساكنًا أو يتحرك بسرعة ثابتة",
+          "تتغير سرعته باستمرار",
+          "تنعدم كتلته"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-4 و 1-5): عزم القوة واتزان القوة",
+        "page": "ص 18",
+        "type": "mcq",
+        "q": "الأداءات الصفية (2 - 2): شرط الاتزان الانتقالي لجسم يُكتب رياضيًا بالصورة:",
+        "explanation": "محصلة القوى المؤثرة تساوي صفرًا (ΣF = 0).",
+        "options": [
+          "ΣF = mg",
+          "ΣF = 0",
+          "ΣF = ma حيث a ≠ 0",
+          "ΣF = F1 - F2 فقط"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-4 و 1-5): عزم القوة واتزان القوة",
+        "page": "ص 18",
+        "type": "mcq",
+        "q": "الأداءات الصفية (2 - 3): لتحليل قوة تؤثر بزاوية إلى مركبتين متعامدتين، تُطبّق معادلتا الاتزان بشكل مستقل على:",
+        "explanation": "يتحقق الاتزان في المستوى عندما تنعدم المحصلة على كلا المحورين x و y.",
+        "options": [
+          "محور واحد فقط",
+          "المحورين x و y معًا: ΣFx = 0 و ΣFy = 0",
+          "الزاوية θ فقط",
+          "الكتلة فقط"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-4 و 1-5): عزم القوة واتزان القوة",
+        "page": "ص 18",
+        "type": "essay",
+        "q": "الأداءات الصفية (2 - 4): اشرح كيف تتغير الزاوية θ عند نقطتي التثبيت إذا قل تدلي السلك في منتصفه، وما الأثر المتوقع لذلك على قوة الشد T؟",
+        "explanation": "عندما يقل التدلي يصبح السلك أكثر أفقية فتقل الزاوية θ مع الأفقي، وبما أن 2T sinθ = mg فإن نقصان sinθ يؤدي إلى زيادة قوة الشد T."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-4 و 1-5): عزم القوة واتزان القوة",
+        "page": "ص 19",
+        "type": "mcq",
+        "q": "الأداءات المنزلية (2 - 1): مصباح متدل بكابل مثبت في السقف وحبل أفقي خفيف مثبت في الحائط، ويصنع الكابل زاوية 25° مع الرأسي. فإن المركبة الرأسية للشد في الكابل يجب أن تساوي:",
+        "explanation": "لتحقيق الاتزان الرأسي (ΣFy = 0)، توازن المركبة الرأسية للشد وزن المصباح (T cos 25° = mg).",
+        "options": [
+          "صفرًا",
+          "وزن المصباح",
+          "الشد في الحبل الأفقي",
+          "نصف وزن المصباح"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-4 و 1-5): عزم القوة واتزان القوة",
+        "page": "ص 19",
+        "type": "mcq",
+        "q": "مصباح كتلته 0.6 kg متدل بكابلين متطابقين يصنع كل منهما زاوية 30° مع الأفقي. فإذا كانت g = 9.8 m/s²، فإن وزن المصباح يساوي تقريبًا:",
+        "explanation": "الوزن W = m × g = 0.6 × 9.8 = 5.88 N.",
+        "options": [
+          "0.6 N",
+          "58.8 N",
+          "4.29 N",
+          "5.88 N"
+        ],
+        "answer": 3
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-4 و 1-5): عزم القوة واتزان القوة",
+        "page": "ص 19",
+        "type": "mcq",
+        "q": "إذا زادت الزاوية التي يصنعها كل كابل مع الأفقي (بحيث يصبح الكابلان أقرب إلى الرأسي) مع بقاء وزن الحمل ثابتًا، فإن الشد في كل كابل:",
+        "explanation": "لأن T = mg / (2 sinθ)، بزيادة زاوية الميل مع الأفقي يزداد sinθ فيقل الشد T في كل كابل.",
+        "options": [
+          "يزداد",
+          "يقل",
+          "يبقى ثابتًا",
+          "يصبح صفرًا"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-4 و 1-5): عزم القوة واتزان القوة",
+        "page": "ص 19",
+        "type": "essay",
+        "q": "وضح أي المركبتين (الأفقية أم الرأسية) هي المسؤولة عن موازنة وزن الجسم المعلق، ولماذا تُهمل المركبة الأخرى عند كتابة معادلة الاتزان الرأسي؟",
+        "explanation": "المركبة الرأسية هي المسؤولة عن موازنة الوزن؛ وتُهمل المركبة الأفقية في معادلة الاتزان الرأسي لأنها تؤثر في الاتجاه الأفقي المتعامد على الاتجاه الرأسي."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-4 و 1-5): عزم القوة واتزان القوة",
+        "page": "ص 20",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة أ - 1): إذا تضاعفت القوة مع بقاء البعد العمودي ثابتًا، فإن عزم القوة:",
+        "explanation": "العزم M = F × d يتناسب طرديًا مع القوة F عند ثبات الذراع d.",
+        "options": [
+          "يتضاعف",
+          "يقل إلى النصف",
+          "يبقى ثابتًا",
+          "لا يمكن تحديده"
+        ],
+        "answer": 0
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-4 و 1-5): عزم القوة واتزان القوة",
+        "page": "ص 20",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة أ - 2): يفك مفتاح ربط الصامولة العجلة أكثر سهولة إذا كان:",
+        "explanation": "الذراع الأطول يعطي عزمًا أكبر لنفس القوة.",
+        "options": [
+          "أقصر",
+          "أطول",
+          "بلا ذراع",
+          "لا علاقة لطوله بسهولة الفك"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-4 و 1-5): عزم القوة واتزان القوة",
+        "page": "ص 20",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة أ - 3): قارن بين عزم قوة تؤثر عموديًا (θ = 90°) وعزم نفس القوة عندما تؤثر بزاوية أصغر من 90° على نفس الذراع من حيث المقدار والمعادلة.",
+        "explanation": "العزم عند التعامد (θ = 90°) أكبر ويساوي M = Fd، بينما عند زاوية θ أصغر من 90° يكون أصغر ويساوي M = Fd sinθ."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-4 و 1-5): عزم القوة واتزان القوة",
+        "page": "ص 20",
+        "type": "essay",
+        "q": "التقييم الأسبوعي (مجموعة أ - 4): كيف يمكن زيادة عزم القوة حول الطرف الآخر للرافعة بثلاث طرق مختلفة دون تغيير مقدار القوة F نفسها؟",
+        "explanation": "1. زيادة طول الذراع/المسافة عن نقطة الارتكاز، 2. جعل زاوية تأثير القوة أقرب إلى 90° (عمودية)، 3. تحريك نقطة الارتكاز لتكبير الذراع العمودي للقوة."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-4 و 1-5): عزم القوة واتزان القوة",
+        "page": "ص 20",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة ب - 1): تؤثر قوة مقدارها 4.0 N عند طرف ذراع طوله 0.30 m بزاوية 45° على الذراع. فإن عزم القوة حول نقطة الارتكاز يساوي تقريبًا (sin 45° ≈ 0.71):",
+        "explanation": "M = F × d × sin 45° = 4.0 × 0.30 × 0.71 ≈ 0.852 N.m ≈ 0.85 N.m.",
+        "options": [
+          "0.85 N.m",
+          "1.2 N.m",
+          "1.7 N.m",
+          "6.0 N.m"
+        ],
+        "answer": 0
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-4 و 1-5): عزم القوة واتزان القوة",
+        "page": "ص 21",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة ج - 1): عند استخدام مفتاح عزم بذراع أطول للوصول إلى نفس العزم المحدد، فإن القوة اللازمة تكون:",
+        "explanation": "لأن F = M / d، فزيادة الذراع d تقلل القوة اللازمة F للحصول على نفس العزم.",
+        "options": [
+          "أكبر",
+          "أصغر",
+          "نفسها بالضبط",
+          "صفرًا"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-6): القدرة والكفاءة",
+        "page": "ص 22",
+        "type": "mcq",
+        "q": "الأداءات الصفية (1 - 1): القدرة هي مقياس لـ:",
+        "explanation": "القدرة P = ΔW / Δt وهي معدل أداء الشغل أو نقل الطاقة.",
+        "options": [
+          "مقدار الشغل المبذول فقط",
+          "معدل أداء الشغل أو نقل الطاقة",
+          "مقدار القوة فقط",
+          "الإزاحة الكلية للجسم"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-6): القدرة والكفاءة",
+        "page": "ص 22",
+        "type": "mcq",
+        "q": "الأداءات الصفية (1 - 2): الصيغة الرياضية لحساب القدرة المتوسطة من الشغل والزمن هي:",
+        "explanation": "القدرة المتوسطة تساوي التغير في الشغل مقسومًا على الزمن المستغرق: P = ΔW / Δt.",
+        "options": [
+          "P = W × t",
+          "P = ΔW / Δt",
+          "P = W + t",
+          "P = W / t²"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-6): القدرة والكفاءة",
+        "page": "ص 22",
+        "type": "mcq",
+        "q": "الأداءات الصفية (1 - 3): وحدة القدرة في النظام الدولي هي:",
+        "explanation": "وحدة القدرة هي الوات (W) حيث 1 W = 1 J/s.",
+        "options": [
+          "الجول (J)",
+          "الوات (W)",
+          "النيوتن (N)",
+          "الكيلوجرام (kg)"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-6): القدرة والكفاءة",
+        "page": "ص 22",
+        "type": "essay",
+        "q": "الأداءات الصفية (1 - 4): المصعدان A وB يرفعان نفس الحمل ولنفس الارتفاع لكن بزمنين مختلفين (t_B = 12 s و t_A = 24 s). وضح أي المصعدين له القدرة الأكبر وأيهما يبذل الشغل المفيد الأكبر.",
+        "explanation": "يبذل المصعدان نفس الشغل المفيد (لأن الحمل والارتفاع متساويان)، بينما المصعد B يمتلك القدرة الأكبر لأنه أنجز الشغل في زمن أقل (12 s مقابل 24 s)."
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-6): القدرة والكفاءة",
+        "page": "ص 22",
+        "type": "mcq",
+        "q": "الأداءات المنزلية (1 - 1): عند مقارنة مصعدين يرفعان الحمل نفسه إلى الارتفاع الرأسي نفسه، لكن أحدهما ينهي الرفع في زمن أقل، فإن هذا المصعد يمتلك:",
+        "explanation": "بما أن P = W / t والشغل ثابت، فإن الزمن الأقل يعني قدرة أكبر.",
+        "options": [
+          "شغلًا مفيدًا أكبر",
+          "قدرة أكبر",
+          "كفاءة أكبر بالضرورة",
+          "نفس الشغل ونفس القدرة"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-6): القدرة والكفاءة",
+        "page": "ص 22",
+        "type": "mcq",
+        "q": "الأداءات المنزلية (1 - 2): جهاز كفاءته 40%، فإذا كانت طاقة الدخل الكلية له 250 J فإن طاقة الخرج المفيدة تساوي:",
+        "explanation": "طاقة الخرج المفيدة = الكفاءة × طاقة الدخل = 0.40 × 250 = 100 J.",
+        "options": [
+          "100 J",
+          "250 J",
+          "62.5 J",
+          "400 J"
+        ],
+        "answer": 0
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-6): القدرة والكفاءة",
+        "page": "ص 22",
+        "type": "mcq",
+        "q": "الأداءات المنزلية (1 - 3): سخان مياه كهربائي يستقبل قدرة 2400 W وتنتج قدرة حرارية مفيدة مقدارها 2040 W. كفاءتها تساوي:",
+        "explanation": "الكفاءة = (2040 / 2400) × 100% = 85%.",
+        "options": [
+          "85 %",
+          "15 %",
+          "117 %",
+          "60 %"
+        ],
+        "answer": 0
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-6): القدرة والكفاءة",
+        "page": "ص 23",
+        "type": "mcq",
+        "q": "التقييم الأسبوعي (مجموعة أ - 1): جسم صلب في حالة اتزان تحت تأثير ثلاث قوى فقط F1 = 10 N لأعلى، F2 = 6 N لأسفل. فإن القوة الثالثة F3 اللازمة لتحقيق شرط الاتزان (على نفس الخط الرأسي) يجب أن تكون:",
+        "explanation": "لتحقيق ΣF = 0: 10 - 6 - F3 = 0 ⇒ F3 = 4 N لأعلى.",
+        "options": [
+          "4 N لأعلى",
+          "4 N لأسفل",
+          "16 N لأعلى",
+          "صفرًا"
+        ],
+        "answer": 0
+      },
+      {
+        "lesson": "الفصل 1 - الدرس (1-6): القدرة والكفاءة",
+        "page": "ص 26",
+        "type": "essay",
+        "q": "مراجعة (ص 26 - 9): يسحب حصان عربة بقوة 500 N ويحركها مسافة 40 m في 20 s. احسب القدرة المتولدة.",
+        "explanation": "الشغل W = F × d = 500 × 40 = 20000 J. القدرة P = W / t = 20000 / 20 = 1000 W (أو 1 kW)."
+      },
+      {
+        "lesson": "الفصل 1 - كمية التحرك والدفع وحفظ الحركة والتصادم",
+        "page": "ص 27",
+        "type": "mcq",
+        "q": "يتحرك شخص (A) كتلته 40 kg بسرعة 0.3 m/s شرقًا، بينما يتحرك شخص (B) كتلته 60 kg بسرعة 0.2 m/s غربًا في نفس الخط المستقيم. أيهما يمتلك كمية تحرك أكبر في المقدار؟",
+        "explanation": "مقدار كمية التحرك لـ A = 40 × 0.3 = 12 kg·m/s، ولـ B = 60 × 0.2 = 12 kg·m/s، فهما متساويتان في المقدار.",
+        "options": [
+          "الشخص (A)",
+          "الشخص (B)",
+          "متساويتان",
+          "لا يمكن تحديده دون اختيار اتجاه موجب"
+        ],
+        "answer": 2
+      },
+      {
+        "lesson": "الفصل 1 - كمية التحرك والدفع وحفظ الحركة والتصادم",
+        "page": "ص 28",
+        "type": "mcq",
+        "q": "إذا زادت الوسادة الهوائية زمن توقف راكب إلى ثلاثة أمثاله، مع ثبات التغير في كمية تحركه، تصبح القوة المتوسطة:",
+        "explanation": "F_avg = Δp / Δt، وبزيادة Δt إلى 3 أمثال مع ثبات Δp تقل القوة المتوسطة إلى الثلث.",
+        "options": [
+          "ثلاثة أمثالها",
+          "نصفها",
+          "ثلثها",
+          "لا تتغير"
+        ],
+        "answer": 2
+      },
+      {
+        "lesson": "الفصل 1 - كمية التحرك والدفع وحفظ الحركة والتصادم",
+        "page": "ص 30",
+        "type": "mcq",
+        "q": "جسم A كتلته 2.0 kg يتحرك بسرعة 6.0 m/s اصطدم بجسم B كتلته 4.0 kg يتحرك في الاتجاه المعاكس بسرعة 2.0 m/s. إذا التصق الجسمان معًا بعد التصادم، فما سرعتهما واتجاه حركتهما؟",
+        "explanation": "بحفظ كمية التحرك: (2.0×6.0 - 4.0×2.0) = (2.0 + 4.0)v' ⇒ 4 = 6v' ⇒ v' ≈ 0.67 m/s في اتجاه A.",
+        "options": [
+          "0.67 m/s في اتجاه A",
+          "0.67 m/s في اتجاه B",
+          "2.0 m/s في اتجاه A",
+          "2.0 m/s في اتجاه B"
+        ],
+        "answer": 0
+      },
+      {
+        "lesson": "الفصل 1 - كمية التحرك والدفع وحفظ الحركة والتصادم",
+        "page": "ص 36",
+        "type": "essay",
+        "q": "يتحرك ملاط من الطين كتلته 0.50 kg بسرعة 8.0 m/s نحو عربة ساكنة كتلتها 1.50 kg على سطح أفقي أملس، وبعد التصادم يلتصق الطين بالعربة ويتحركان معًا. احسب السرعة المشتركة بعد التصادم.",
+        "explanation": "m1 v1 = (m1 + m2)v' ⇒ 0.50 × 8.0 = (0.50 + 1.50)v' ⇒ 4.0 = 2.0 v' ⇒ v' = 2.0 m/s."
+      },
+      {
+        "lesson": "الفصل 1 - كمية التحرك والدفع وحفظ الحركة والتصادم",
+        "page": "ص 37",
+        "type": "mcq",
+        "q": "تتحرك الكرة A بسرعة 4 m/s على خط مستقيم نحو الكرة B الساكنة. بعد التصادم المباشر أصبحت سرعة الكرة B تساوي 3 m/s في اتجاه الحركة الأصلي، وكانت قيمة معامل الارتداد 0.50. فما سرعة الكرة A بعد التصادم؟",
+        "explanation": "e = (vB' - vA') / (vA - vB) ⇒ 0.50 = (3 - vA') / 4 ⇒ 2 = 3 - vA' ⇒ vA' = 1.0 m/s.",
+        "options": [
+          "0 m/s",
+          "0.5 m/s",
+          "1.0 m/s",
+          "2.0 m/s"
+        ],
+        "answer": 2
+      },
+      {
+        "lesson": "الفصل 1 - كمية التحرك والدفع وحفظ الحركة والتصادم",
+        "page": "ص 38",
+        "type": "mcq",
+        "q": "كرة A كتلتها 2.0 kg تتحرك بسرعة 6.0 m/s نحو الشرق وتصطدم بكرة B كتلتها 3.0 kg ساكنة. تلتصقان بعد التصادم وتتحركان معًا في الاتجاه نفسه. كم مقدار النقص في الطاقة الحركية الكلية نتيجة التصادم؟",
+        "explanation": "v' = (2.0×6.0)/5.0 = 2.4 m/s. KE_i = 0.5×2×36 = 36 J. KE_f = 0.5×5×2.4² = 14.4 J. النقص = 36 - 14.4 = 21.6 J.",
+        "options": [
+          "21.6 J",
+          "18.0 J",
+          "24.0 J",
+          "30.0 J"
+        ],
+        "answer": 0
+      },
+      {
+        "lesson": "الفصل 1 - الحركة الدائرية وقوانين كبلر والجاذبية",
+        "page": "ص 40",
+        "type": "mcq",
+        "q": "تُعرّف السرعة الزاوية (ω) لجسم يتحرك حركة دائرية بأنها:",
+        "explanation": "السرعة الزاوية ω = Δθ / Δt وتُقاس بـ rad/s.",
+        "options": [
+          "الإزاحة الخطية لكل وحدة زمن",
+          "الإزاحة الزاوية لكل وحدة زمن",
+          "العدد الكلي للدورات في الثانية",
+          "الزمن المستغرق لإتمام دورة كاملة واحدة"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الحركة الدائرية وقوانين كبلر والجاذبية",
+        "page": "ص 40",
+        "type": "mcq",
+        "q": "تُعطى القوة الجاذبية المركزية المؤثرة على جسم كتلته (m) يتحرك في مسار دائري نصف قطره (r) وبسرعة (v) بالعلاقة:",
+        "explanation": "Fc = m v² / r.",
+        "options": [
+          "F = m v r",
+          "F = m v² / r",
+          "F = m² v / r",
+          "F = m² v / r²"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الحركة الدائرية وقوانين كبلر والجاذبية",
+        "page": "ص 41",
+        "type": "mcq",
+        "q": "تُعطى أقل قيمة للسرعة اللازمة عند أعلى نقطة في مسار دائري رأسي نصف قطره (r) ليحافظ الجسم على حركته الدائرية (عندما T = 0) بالعلاقة:",
+        "explanation": "mg = m v² / r ⇒ v_min = √(gr).",
+        "options": [
+          "v_min = √(2gr)",
+          "v_min = √(gr)",
+          "v_min = gr",
+          "v_min = √(g/r)"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الحركة الدائرية وقوانين كبلر والجاذبية",
+        "page": "ص 43",
+        "type": "mcq",
+        "q": "عند أعلى نقطة في مسار دائري رأسي، يجب أن تكون محصلة قوة الشد (T) والوزن (mg) موجهة:",
+        "explanation": "محصلة القوى المركزية تتجه دائمًا نحو مركز المسار الدائري.",
+        "options": [
+          "مماسيًا في اتجاه الحركة",
+          "مبتعدة مباشرة عن مركز الدائرة",
+          "نحو مركز الدائرة مباشرة",
+          "رأسيًا لأعلى موازنة للجاذبية"
+        ],
+        "answer": 2
+      },
+      {
+        "lesson": "الفصل 1 - الحركة الدائرية وقوانين كبلر والجاذبية",
+        "page": "ص 44",
+        "type": "mcq",
+        "q": "في الحركة الدائرية الرأسية، تُشتق السرعة الدنيا عند أعلى نقطة في المسار الدائري بناءً على الشرط الفيزيائي الذي تصبح فيه قوة الشد في الخيط (T):",
+        "explanation": "تتحقق السرعة الدنيا عندما يصبح الشد T = 0 عند أعلى نقطة.",
+        "options": [
+          "مساوية لضعف الوزن",
+          "صفرًا (T = 0)",
+          "مساوية للقوة الجاذبية المركزية فقط",
+          "لا نهائية"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الحركة الدائرية وقوانين كبلر والجاذبية",
+        "page": "ص 46",
+        "type": "mcq",
+        "q": "ينص قانون كبلر الثالث على أن مربع الزمن الدوري المداري (T²) يتناسب طرديًا مع:",
+        "explanation": "وفق قانون كبلر الثالث: T² ∝ r³.",
+        "options": [
+          "نصف المحور الأكبر (r)",
+          "مربع نصف المحور الأكبر (r²)",
+          "مكعب نصف المحور الأكبر (r³)",
+          "الجذر التربيعي لنصف المحور الأكبر √r"
+        ],
+        "answer": 2
+      },
+      {
+        "lesson": "الفصل 1 - الحركة الدائرية وقوانين كبلر والجاذبية",
+        "page": "ص 47",
+        "type": "mcq",
+        "q": "وفقًا لقانون نيوتن للجذب العام، فإن قوة التجاذب بين كتلتين نقطيتين تكون:",
+        "explanation": "F = G m1 m2 / r².",
+        "options": [
+          "تتناسب عكسيًا مع مسافة الفصل r",
+          "تتناسب طرديًا مع حاصل ضرب كتلتيهما وعكسيًا مع مربع المسافة r²",
+          "تتناسب طرديًا مع مجموع كتلتيهما",
+          "مستقلة عن المسافة بينهما"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الحركة الدائرية وقوانين كبلر والجاذبية",
+        "page": "ص 48",
+        "type": "mcq",
+        "q": "يُطلق على القمر الصناعي الذي يدور حول الأرض في مدار دائري استوائي بزمن دوري 24 ساعة ليبدو ثابتًا بالنسبة لمراقب على الأرض اسم:",
+        "explanation": "القمر الصناعي المستقر بالنسبة للأرض (Geostationary) يتم دورته في 24 ساعة في مستوى خط الاستواء.",
+        "options": [
+          "قمر صناعي قطبي",
+          "قمر صناعي مستقر بالنسبة للأرض (Geostationary)",
+          "قمر صناعي في مدار أرضي منخفض (LEO)",
+          "قمر صناعي ذو مدار إهليلجي"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 1 - الحركة الدائرية وقوانين كبلر والجاذبية",
+        "page": "ص 49",
+        "type": "mcq",
+        "q": "تُعرّف شدة مجال الجاذبية (g) عند نقطة ما في الفضاء بأنها:",
+        "explanation": "g = F / m وهي قوة الجاذبية المؤثرة لكل وحدة كتلة.",
+        "options": [
+          "طاقة وضع الجاذبية لكل وحدة حجم",
+          "قوة الجاذبية المؤثرة لكل وحدة كتلة عند تلك النقطة",
+          "إجمالي قوة الجاذبية بين كوكبين",
+          "تسارع الجاذبية مضروبًا في الكتلة"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 2 - الحركة التوافقية البسيطة والبندول البسيط",
+        "page": "ص 51",
+        "type": "mcq",
+        "q": "عُلّقت كتلة 0.9 kg بنابض ثابت قوته 40 N/m وتركت تهتز حركة توافقية بسيطة، ثم زادت سعة الاهتزاز دون تغيير الكتلة أو النابض. أي العبارات الآتية صحيحة؟",
+        "explanation": "T = 2π√(m/k) لا يعتمد على السعة، ويساوي 2×3.14×√(0.9/40) ≈ 0.94 s.",
+        "options": [
+          "الزمن الدوري يزداد بزيادة السعة وتبلغ قيمته تقريبًا 0.94 s",
+          "الزمن الدوري يقل بزيادة السعة وتبلغ قيمته تقريبًا 0.94 s",
+          "الزمن الدوري لا يتغير بزيادة السعة وتبلغ قيمته تقريبًا 0.94 s",
+          "الزمن الدوري لا يتغير بزيادة السعة وتبلغ قيمته تقريبًا 1.41 s"
+        ],
+        "answer": 2
+      },
+      {
+        "lesson": "الفصل 2 - الحركة التوافقية البسيطة والبندول البسيط",
+        "page": "ص 53",
+        "type": "mcq",
+        "q": "عندما تصل كتلة تتحرك حركة توافقية بسيطة إلى أقصى إزاحة عن موضع الاتزان، فإن سرعتها تكون:",
+        "explanation": "السرعة اللحظية تساوي صفرًا عند أقصى إزاحة.",
+        "options": [
+          "أكبر قيمة لها",
+          "صفرًا",
+          "ثابتة ولا تساوي صفرًا",
+          "مساوية للتسارع"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 2 - الحركة التوافقية البسيطة والبندول البسيط",
+        "page": "ص 53",
+        "type": "mcq",
+        "q": "جسم يتحرك حركة توافقية بسيطة، وكان الزمن الدوري لحركته T = 0.25 s. فما تردده f؟",
+        "explanation": "f = 1 / T = 1 / 0.25 = 4 Hz.",
+        "options": [
+          "0.25 Hz",
+          "2 Hz",
+          "4 Hz",
+          "8 Hz"
+        ],
+        "answer": 2
+      },
+      {
+        "lesson": "الفصل 2 - الحركة التوافقية البسيطة والبندول البسيط",
+        "page": "ص 55",
+        "type": "mcq",
+        "q": "لبندول بسيط يهتز بزاوية صغيرة، يعتمد الزمن الدوري T أساسًا على:",
+        "explanation": "T = 2π√(L/g) يعتمد على طول الخيط L وعجلة الجاذبية g.",
+        "options": [
+          "كتلة الثقل وسعة الاهتزاز",
+          "طول الخيط وعجلة الجاذبية",
+          "كتلة الثقل وطول الخيط",
+          "سعة الاهتزاز وكتلة الثقل"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 2 - الحركة التوافقية البسيطة والبندول البسيط",
+        "page": "ص 56",
+        "type": "mcq",
+        "q": "بندول بسيط طوله 1.0 m يهتز بزوايا صغيرة. إذا زاد طول الخيط إلى 4.0 m مع ثبات g، فإن الزمن الدوري يصبح:",
+        "explanation": "T ∝ √L، فزيادة الطول إلى 4 أمثال تضاعف الزمن الدوري (2T).",
+        "options": [
+          "T/4",
+          "T/2",
+          "2T",
+          "4T"
+        ],
+        "answer": 2
+      },
+      {
+        "lesson": "الفصل 2 - الموجات والتداخل وانكسار الموجات ودوبلر والضوء والعدسات",
+        "page": "ص 58",
+        "type": "mcq",
+        "q": "موجة زمنها الدوري يساوي 0.25 ثانية. ما هو ترددها؟",
+        "explanation": "f = 1 / T = 1 / 0.25 = 4.0 Hz.",
+        "options": [
+          "0.25 Hz",
+          "2.5 Hz",
+          "4.0 Hz",
+          "0.4 Hz"
+        ],
+        "answer": 2
+      },
+      {
+        "lesson": "الفصل 2 - الموجات والتداخل وانكسار الموجات ودوبلر والضوء والعدسات",
+        "page": "ص 61",
+        "type": "mcq",
+        "q": "يصدر مصدران مترابطان ومتفقان في الطور موجات طولها الموجي λ. يحدث التداخل البناء عند النقاط التي يكون فيها فرق المسار مساويًا لـ:",
+        "explanation": "شرط التداخل البناء للمصدرين المتفقين في الطور: Δs = mλ.",
+        "options": [
+          "(m + 1/2) λ",
+          "m × λ",
+          "(2m + 1) λ / 2",
+          "λ / 4"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 2 - الموجات والتداخل وانكسار الموجات ودوبلر والضوء والعدسات",
+        "page": "ص 62",
+        "type": "mcq",
+        "q": "تُعرّف العقدة (Node) في الموجة الموقوفة بأنها نقطة:",
+        "explanation": "العقدة نقطة ذات إزاحة منعدمة (صفر).",
+        "options": [
+          "أقصى إزاحة",
+          "إزاحة تساوي (صفر)",
+          "أقصى سعة وطاقة",
+          "تردد متغير"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 2 - الموجات والتداخل وانكسار الموجات ودوبلر والضوء والعدسات",
+        "page": "ص 64",
+        "type": "mcq",
+        "q": "المسافة بين عقدتين متتاليتين (أو بطنين متتاليين) في الموجة الموقوفة تساوي:",
+        "explanation": "المسافة بين عقدتين متتاليتين أو بطنين متتاليين = λ/2.",
+        "options": [
+          "طول موجي كامل",
+          "نصف طول موجي",
+          "ربع طول موجي",
+          "طولين موجيين"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 2 - الموجات والتداخل وانكسار الموجات ودوبلر والضوء والعدسات",
+        "page": "ص 67",
+        "type": "mcq",
+        "q": "أي من العبارات التالية تصف بشكل صحيح ما يحدث لموجة ضوئية أو مائية عند انكسارها أثناء انتقالها بزاوية مائلة من وسط إلى وسط آخر مختلف في الخصائص؟",
+        "explanation": "يظل التردد ثابتًا عند الانكسار وتتغير السرعة والطول الموجي.",
+        "options": [
+          "يتغير تردد الموجة، وتظل سرعتها وطولها الموجي ثابتين",
+          "تتغير سرعة الموجة وطولها الموجي، بينما يظل ترددها ثابتًا",
+          "تزداد سرعة الموجة وطولها الموجي وترددها",
+          "تقل سرعة الموجة وطولها الموجي وترددها"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 2 - الموجات والتداخل وانكسار الموجات ودوبلر والضوء والعدسات",
+        "page": "ص 69",
+        "type": "mcq",
+        "q": "يحدث التداخل الهدام بين الموجات الصادرة عن مصدرين مترابطين يهتزان بالطور نفسه، عندما يكون فرق المسار (Δd) بينهما يساوي:",
+        "explanation": "شرط التداخل الهدام للمصدرين المتفقين في الطور أن يكون فرق المسار عددًا فرديًا من أنصاف λ مثل 1.5 λ.",
+        "options": [
+          "λ",
+          "1.5 λ",
+          "2 λ",
+          "3 λ"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 2 - الموجات والتداخل وانكسار الموجات ودوبلر والضوء والعدسات",
+        "page": "ص 74",
+        "type": "mcq",
+        "q": "عندما تقترب سيارة تُصدر صفيرًا بتردد ثابت f بسرعة منتظمة نحو شخص يقف على جانب الطريق، ثم تتجاوزه وتبتعد عنه: كيف يتغير التردد الظاهري f' الذي يلاحظه الشخص؟",
+        "explanation": "يزداد التردد عند الاقتراب، ويساوي f لحظة المرور، ويقل عند الابتعاد.",
+        "options": [
+          "يكون التردد أعلى ما يمكن أثناء الاقتراب، ويساوي التردد الأصلي f لحظة المرور، ويقل عن f أثناء الابتعاد",
+          "يكون التردد أقل ما يمكن أثناء الاقتراب، ويساوي التردد الأصلي f لحظة المرور، ويزداد أثناء الابتعاد",
+          "يظل التردد أعلى من التردد الأصلي f باستمرار في جميع اللحظات",
+          "يظل التردد مساويًا للتردد الأصلي f طوال فترة حركة السيارة"
+        ],
+        "answer": 0
+      },
+      {
+        "lesson": "الفصل 2 - الموجات والتداخل وانكسار الموجات ودوبلر والضوء والعدسات",
+        "page": "ص 76",
+        "type": "mcq",
+        "q": "ماذا يحدث لسرعة الضوء (c) في الفراغ عندما ينبعث من نجم يتحرك بسرعة كبيرة نحو المراقب؟",
+        "explanation": "سرعة الضوء في الفراغ ثابتة ولا تعتمد على حركة المصدر أو المراقب.",
+        "options": [
+          "تظل ثابتة لا تتغير",
+          "تزداد بمقدار يماثل سرعة حركة النجم المقترب",
+          "تقل بمقدار يماثل سرعة حركة النجم المقترب",
+          "تتغير اعتمادًا على التردد الظاهري للضوء المرصود"
+        ],
+        "answer": 0
+      },
+      {
+        "lesson": "الفصل 2 - الموجات والتداخل وانكسار الموجات ودوبلر والضوء والعدسات",
+        "page": "ص 79",
+        "type": "mcq",
+        "q": "معامل الانكسار المطلق (n) لوسط شفاف يُعطى بالعلاقة:",
+        "explanation": "n = c / v.",
+        "options": [
+          "n = v / c",
+          "n = c / v",
+          "n = c · v",
+          "n = λ / v"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 2 - الموجات والتداخل وانكسار الموجات ودوبلر والضوء والعدسات",
+        "page": "ص 81",
+        "type": "mcq",
+        "q": "يحدث الانعكاس الكلي الداخلي عندما ينتقل الضوء من وسط:",
+        "explanation": "يشترط الانتقال من وسط أكبر كثافة ضوئية إلى وسط أقل كثافة ضوئية بزاوية أكبر من الزاوية الحرجة.",
+        "options": [
+          "أقل كثافة ضوئية إلى وسط أكبر كثافة ضوئية",
+          "أكبر كثافة ضوئية إلى وسط أقل كثافة ضوئية (بزاوية أكبر من الزاوية الحرجة)",
+          "متساويين في الكثافة",
+          "معتم إلى شفاف"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 2 - الموجات والتداخل وانكسار الموجات ودوبلر والضوء والعدسات",
+        "page": "ص 83",
+        "type": "mcq",
+        "q": "النقطة التي تتجمع عندها الأشعة الموازية للمحور الرئيسي بعد انكسارها في العدسة المحدبة تسمى:",
+        "explanation": "تتجمع الأشعة الموازية للمحور الرئيسي عند البؤرة الرئيسية.",
+        "options": [
+          "المركز البصري",
+          "البؤرة الرئيسية",
+          "مركز التكور",
+          "قطب العدسة"
+        ],
+        "answer": 1
+      },
+      {
+        "lesson": "الفصل 2 - الموجات والتداخل وانكسار الموجات ودوبلر والضوء والعدسات",
+        "page": "ص 85",
+        "type": "mcq",
+        "q": "يتعين الطول الموجي λ لأي ضوء أحادي اللون في تجربة الشق المزدوج لتوماس يونج من العلاقة:",
+        "explanation": "وفق اختيار الكتاب أ) λ = Δy·R/d (والعلاقة العامة Δy = λR/d).",
+        "options": [
+          "λ = (Δy · R) / d",
+          "R = (Δy · d) / λ",
+          "Δy = (λ · d) / R",
+          "d = (λ · Δy) / R"
+        ],
+        "answer": 0
+      },
+      {
+        "lesson": "الفصل 2 - الموجات والتداخل وانكسار الموجات ودوبلر والضوء والعدسات",
+        "page": "ص 89",
+        "type": "mcq",
+        "q": "عدسة مقعرة بعدها البؤري 20 cm، وُضع جسم على بعد 20 cm منها. الصورة تكون:",
+        "explanation": "العدسة المقعرة تعطي دائمًا صورة تقديرية معتدلة مصغرة.",
+        "options": [
+          "في ما لا نهاية",
+          "تقديرية، معتدلة، مصغرة",
+          "حقيقية مساوية للجسم",
+          "تقديرية مكبرة"
+        ],
+        "answer": 1
+      }
+    ];
+
+    let studySeconds = 0;
+    let studyRunning = false;
+
+    function formatHMS(totalSec) {
+      const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+      const s = String(totalSec % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    function updateStudyUI() {
+      document.getElementById("studyClock").textContent = formatHMS(studySeconds);
+      const statusEl = document.getElementById("studyStatusText");
+      const btn = document.getElementById("toggleStudyBtn");
+      const iconEl = document.getElementById("timerSvgIcon");
+
+      if (studyRunning) {
+        statusEl.textContent = "شغال الآن — بيحسب وقت مذاكرتك";
+        statusEl.classList.add("is-running");
+        btn.textContent = "إيقاف مؤقت";
+        btn.classList.remove("start-gold");
+        iconEl.classList.add("running-pulse");
+      } else {
+        statusEl.textContent = studySeconds > 0 ? "متوقف مؤقتًا — اضغط «استئناف»" : "متوقف — شغّله يدويًا لما تبدأ";
+        statusEl.classList.remove("is-running");
+        btn.textContent = studySeconds > 0 ? "استئناف" : "تشغيل التيمر";
+        btn.classList.add("start-gold");
+        iconEl.classList.remove("running-pulse");
+      }
+    }
+
+    function toggleStudyTimer() {
+      studyRunning = !studyRunning;
+      updateStudyUI();
+    }
+
+    function resetStudyTimer() {
+      studyRunning = false;
+      studySeconds = 0;
+      updateStudyUI();
+    }
+
+    setInterval(() => {
+      if (studyRunning) {
+        studySeconds++;
+        updateStudyUI();
+      }
+    }, 1000);
+
+    const GOALS_STORAGE_KEY = "youssef_study_goals_v1";
+    let goals = [];
+
+    function loadGoals() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(GOALS_STORAGE_KEY) || "[]");
+        if (Array.isArray(saved) && saved.length) {
+          goals = saved;
+        } else {
+          goals = [
+            { id: 1, text: "مراجعة متجهات السرعة والمقذوفات", done: false },
+            { id: 2, text: "حل 15 سؤال اختيار من متعدد", done: false }
+          ];
+        }
+      } catch (_) {
+        goals = [
+          { id: 1, text: "مراجعة متجهات السرعة والمقذوفات", done: false },
+          { id: 2, text: "حل 15 سؤال اختيار من متعدد", done: false }
+        ];
+      }
+      renderGoals();
+    }
+
+    function saveGoals() {
+      try {
+        localStorage.setItem(GOALS_STORAGE_KEY, JSON.stringify(goals));
+      } catch (_) {}
+    }
+
+    function addGoal() {
+      const input = document.getElementById("goalInput");
+      const text = (input.value || "").trim();
+      if (!text) return;
+      goals.unshift({ id: Date.now(), text, done: false });
+      input.value = "";
+      saveGoals();
+      renderGoals();
+    }
+
+    function toggleGoal(id) {
+      goals = goals.map(g => g.id === id ? { ...g, done: !g.done } : g);
+      saveGoals();
+      renderGoals();
+    }
+
+    function deleteGoal(id) {
+      goals = goals.filter(g => g.id !== id);
+      saveGoals();
+      renderGoals();
+    }
+
+    function renderGoals() {
+      const list = document.getElementById("goalsList");
+      const counter = document.getElementById("goalCounter");
+      const doneCount = goals.filter(g => g.done).length;
+      counter.textContent = `${doneCount} / ${goals.length}`;
+
+      list.innerHTML = "";
+      if (!goals.length) {
+        const empty = document.createElement("li");
+        empty.style.color = "var(--muted)";
+        empty.style.fontSize = "0.82rem";
+        empty.textContent = "أضف هدفًا للمذاكرة الآن...";
+        list.appendChild(empty);
+        return;
+      }
+
+      goals.forEach(g => {
+        const li = document.createElement("li");
+        li.className = "goal-item";
+
+        const left = document.createElement("div");
+        left.className = "goal-left";
+        left.onclick = () => toggleGoal(g.id);
+
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.className = "goal-check";
+        cb.checked = g.done;
+        cb.onclick = (e) => { e.stopPropagation(); toggleGoal(g.id); };
+
+        const span = document.createElement("span");
+        span.className = "goal-text" + (g.done ? " done" : "");
+        span.textContent = g.text;
+
+        left.appendChild(cb);
+        left.appendChild(span);
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "goal-del";
+        delBtn.textContent = "✕";
+        delBtn.title = "حذف الهدف";
+        delBtn.onclick = () => deleteGoal(g.id);
+
+        li.appendChild(left);
+        li.appendChild(delBtn);
+        list.appendChild(li);
+      });
+    }
+
+    const TIME_LIMIT = 45;
+    let filteredQuestions = [...quizData];
+    let currentIdx = 0;
+    let score = 0;
+    let answeredSet = new Set();
+    let timeLeft = TIME_LIMIT;
+    let timerInterval = null;
+
+    function startQuiz() {
+      document.getElementById("welcomeScreen").style.display = "none";
+      document.getElementById("quizWorkspace").style.display = "block";
+      populateLessons();
+      currentIdx = 0;
+      score = 0;
+      answeredSet.clear();
+      renderCurrentQuestion();
+    }
+
+    function startStudyAndQuiz() {
+      studyRunning = true;
+      updateStudyUI();
+      startQuiz();
+    }
+
+    function populateLessons() {
+      const select = document.getElementById("lessonSelect");
+      const lessons = ["كل الدروس المتاحة", ...new Set(quizData.map(item => item.lesson))];
+      select.innerHTML = "";
+      lessons.forEach(lesson => {
+        const opt = document.createElement("option");
+        opt.value = lesson;
+        opt.textContent = lesson;
+        select.appendChild(opt);
+      });
+    }
+
+    function onLessonChange() {
+      const selected = document.getElementById("lessonSelect").value;
+      filteredQuestions = selected === "كل الدروس المتاحة"
+        ? [...quizData]
+        : quizData.filter(item => item.lesson === selected);
+      currentIdx = 0;
+      score = 0;
+      answeredSet.clear();
+      renderCurrentQuestion();
+    }
+
+    function updateProgressBar() {
+      const total = filteredQuestions.length || 1;
+      const pct = Math.round(((currentIdx + 1) / total) * 100);
+      document.getElementById("progressText").textContent = `التقدم: ${pct}%`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+    }
+
+    function renderCurrentQuestion() {
+      clearInterval(timerInterval);
+      timeLeft = TIME_LIMIT;
+
+      if (!filteredQuestions.length) return;
+      const item = filteredQuestions[currentIdx];
+
+      document.getElementById("qIndexLabel").textContent = `سؤال ${currentIdx + 1} من ${filteredQuestions.length}`;
+      document.getElementById("qTypeChip").textContent = item.type === "mcq" ? "اختيار من متعدد" : "سؤال مقالي";
+      document.getElementById("qMeta").textContent = `${item.lesson} • (${item.page})`;
+      document.getElementById("qText").textContent = item.q;
+      document.getElementById("solBox").style.display = "none";
+      document.getElementById("solBox").innerHTML = (item.explanation || "").replace(/\n/g, "<br>");
+
+      const totalMcq = filteredQuestions.filter(q => q.type === "mcq").length;
+      document.getElementById("scoreBox").textContent = `النتيجة: ${score} / ${totalMcq}`;
+      updateProgressBar();
+
+      const grid = document.getElementById("optionsGrid");
+      grid.innerHTML = "";
+
+      if (item.type === "mcq" && Array.isArray(item.options)) {
+        item.options.forEach((optText, i) => {
+          const btn = document.createElement("button");
+          btn.className = "opt-btn";
+          btn.textContent = optText;
+          btn.onclick = () => chooseOption(i, item.answer, btn);
+          grid.appendChild(btn);
+        });
+      } else {
+        const essayNote = document.createElement("div");
+        essayNote.style.color = "var(--muted)";
+        essayNote.style.fontSize = "0.94rem";
+        essayNote.textContent = "سؤال مقالي — فكّر في الإجابة ثم اضغط على «عرض خطوات الحل / الإجابة».";
+        grid.appendChild(essayNote);
+      }
+
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        updateTimerDisplay();
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          document.getElementById("solBox").style.display = "block";
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const secEl = document.getElementById("timerSec");
+      const fillEl = document.getElementById("timerBarFill");
+      secEl.textContent = `${Math.max(timeLeft, 0)}s`;
+      secEl.classList.toggle("low", timeLeft <= 10);
+      fillEl.style.width = `${Math.max((timeLeft / TIME_LIMIT) * 100, 0)}%`;
+    }
+
+    function chooseOption(chosen, correct, btn) {
+      if (answeredSet.has(currentIdx)) return;
+      answeredSet.add(currentIdx);
+      clearInterval(timerInterval);
+
+      const allBtns = document.querySelectorAll(".opt-btn");
+      allBtns.forEach((b, idx) => {
+        b.disabled = true;
+        if (idx === correct) b.classList.add("correct");
+      });
+
+      if (chosen === correct) {
+        score++;
+      } else {
+        btn.classList.add("wrong");
+      }
+
+      document.getElementById("solBox").style.display = "block";
+      const totalMcq = filteredQuestions.filter(q => q.type === "mcq").length;
+      document.getElementById("scoreBox").textContent = `النتيجة: ${score} / ${totalMcq}`;
+    }
+
+    function toggleSol() {
+      const box = document.getElementById("solBox");
+      box.style.display = box.style.display === "block" ? "none" : "block";
+    }
+
+    function nextQuestion() {
+      if (currentIdx < filteredQuestions.length - 1) {
+        currentIdx++;
+        renderCurrentQuestion();
+      }
+    }
+
+    function prevQuestion() {
+      if (currentIdx > 0) {
+        currentIdx--;
+        renderCurrentQuestion();
+      }
+    }
+
+    const PLATFORM_PASS = "rofa";
+    const AUTH_KEY = "youssef_physics_auth_v1";
+
+    function unlockPlatform() {
+      const input = document.getElementById("passInput");
+      const errEl = document.getElementById("lockError");
+      const entered = (input.value || "").trim().toLowerCase();
+
+      if (entered === PLATFORM_PASS) {
+        errEl.textContent = "";
+        try { sessionStorage.setItem(AUTH_KEY, "1"); } catch (_) {}
+        const overlay = document.getElementById("lockOverlay");
+        if (overlay) overlay.style.display = "none";
+      } else {
+        errEl.textContent = "كلمة المرور غير صحيحة — حاول مرة أخرى";
+        input.focus();
+      }
+    }
+
+    function checkInitialAuth() {
+      let authed = false;
+      try {
+        authed = sessionStorage.getItem(AUTH_KEY) === "1";
+      } catch (_) {
+        authed = false;
+      }
+      const overlay = document.getElementById("lockOverlay");
+      if (overlay) overlay.style.display = authed ? "none" : "flex";
+    }
+
+    checkInitialAuth();
+    updateStudyUI();
+    loadGoals();
+  </script>
+</body>
+</html>
